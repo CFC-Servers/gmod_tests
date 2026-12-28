@@ -24,6 +24,14 @@ return {
         },
 
         {
+            name = "Leaves the millisecond field as an unrounded float",
+            func = function()
+                local units = string.FormattedTime( 90.55 )
+                expect( units.ms ).to.equal( 549.9999999999972 )
+            end
+        },
+
+        {
             name = "Formats minutes, seconds, and milliseconds into the format string",
             func = function()
                 local formatted = string.FormattedTime( 90, "%02i:%02i:%02i" )
