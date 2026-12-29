@@ -5,17 +5,10 @@ local botPool = {}
 local botCounter = 0
 
 local function getBotFromPool()
-    local poolCount = #botPool
-    if poolCount == 0 then return end
-
-    for _ = 1, poolCount do
-        local bot = table.remove( botPool, poolCount )
-        if IsValid( bot ) then
-            return bot
-        end
+    while #botPool > 0 do
+        local bot = table.remove( botPool )
+        if IsValid( bot ) then return bot end
     end
-
-    return nil
 end
 
 --- Makes a bot for test purposes
@@ -139,15 +132,11 @@ end
 WithBotTestTools = function( testGroup, config )
     config = config or {}
 
-    local _beforeEach = testGroup.beforeEach
-    testGroup.beforeEach = function( state )
+    local function setup( state )
         table.Merge( state, getNewBotState( config ) )
-
-        if _beforeEach then _beforeEach( state ) end
     end
 
-    local _afterEach = testGroup.afterEach
-    testGroup.afterEach = function( state )
+    local function teardown( state )
         if not state.bots then return end
 
         -- Return the bots to the pool
@@ -156,11 +145,9 @@ WithBotTestTools = function( testGroup, config )
                 table.insert( botPool, bot )
             end
         end
-
-        if _afterEach then _afterEach( state ) end
     end
 
-    return testGroup
+    return WrapTestGroup( testGroup, setup, teardown )
 end
 
 hook.Add( "GLuaTest_Finished", "GmodTests_BotToolsCleanup", function()

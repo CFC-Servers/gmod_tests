@@ -42,6 +42,7 @@ Tests live under `lua/tests/gmod/unit/`, usually one file per function:
 | Library function | `libraries/string/rep.lua` | `string.rep` |
 | Class method | `classes/entity/Activate.lua` | `Entity:Activate` |
 | Metamethod | `classes/angle/__add.lua` | `Angle:__add` |
+| Hook | `hooks/gm/PlayerHurt.lua`, `hooks/entity/OnTakeDamage.lua` | `GM:PlayerHurt`, `ENTITY:OnTakeDamage` |
 
 When one file gets too big, split it into a directory named after the function, like `libraries/string/format/`.
 
@@ -88,8 +89,9 @@ These live in `lua/gluatest/extensions/`. Check there before writing your own, a
 
 | Helper | Use it for |
 |---|---|
-| `WithTestEntity( group, config? )` | A fresh `state.ent` for each case, removed afterwards. It **replaces** the group's own `beforeEach` and `afterEach`, so use `config.createdCallback` for extra setup |
+| `WithTestEntity( group, config? )` | A fresh `state.ent` for each case, available in `beforeEach` and `afterEach` and removed after `afterEach` |
 | `MakeTestEntity( class?, model?, spawn?, freeze? )` | A one-off entity. You have to remove it in `cleanup` |
+| `WithDamageTools( group )` | Tests that hurt things. Each case gets two living bots, `state.victim` and `state.attacker`, and `state.makeDamage`. `state.addEntity` spawns an entity and removes it afterwards, and `state.recordHooks` lists which hooks ran, in order. Includes `WithBotTestTools` |
 | `WithBotTestTools( group, config? )` | `state.addBot()`, `state.addBots( n )`, `state.kickBot( bot )`, `state.kickAllBots()` |
 | `WithFileTestTools( group )` | `state.getTestFile( name, write? )`, closed and deleted afterwards. `state.dir` is an empty directory in `DATA` for each case, deleted with its contents |
 | `WaitForTicks( n )`, `WaitForEmptyServer()` | Waiting inside cases with both `async = true` and `coroutine = true` |
@@ -98,6 +100,8 @@ These live in `lua/gluatest/extensions/`. Check there before writing your own, a
 | `IS_64BIT_BRANCH`, `IS_X86_64_BRANCH`, `IS_BASE_BRANCH` | Branch differences (see below) |
 
 - Wrap a group as `return WithBotTestTools( { ... } )`.
+- Build new group helpers with `WrapTestGroup( group, setup, teardown )`. Helper setup runs before the group's `beforeEach`, and helper teardown runs after the group's `afterEach` even if that callback fails.
+- Spawning a bot kills any player standing on its spawn point. `WithDamageTools` moves its bots away, but `WithBotTestTools` doesn't.
 - Bots are pooled and reused, so set any state your case depends on. If you need an exact player count, call `state.kickAllBots()` and then `WaitForEmptyServer()` first.
 - CI runs on `gm_glua_tests`. The local runner defaults to `gm_construct`, where map-gated cases are skipped. Say so when you report results.
 - New helpers follow the rules in `lua/gluatest/extensions/a_README.md`.

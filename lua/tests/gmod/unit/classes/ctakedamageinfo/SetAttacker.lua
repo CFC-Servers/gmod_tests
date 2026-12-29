@@ -1,4 +1,4 @@
-return WithBotTestTools( {
+return WithDamageTools( {
     groupName = "CTakeDamageInfo:SetAttacker",
 
     beforeEach = function( state )
@@ -124,7 +124,19 @@ return WithBotTestTools( {
                 local testFunc = function() state.dmgInfo:SetAttacker() end
                 expect( testFunc ).to.errWith( [[bad argument #1 to 'SetAttacker' (Entity expected, got no value)]] )
             end
+        },
+
+        {
+            name = "Sets who gets the kill",
+            func = function( state )
+                local initialFrags = state.attacker:Frags()
+
+                state.dmgInfo:SetDamage( 100 )
+                state.dmgInfo:SetAttacker( state.attacker )
+                state.victim:TakeDamageInfo( state.dmgInfo )
+
+                expect( state.attacker:Frags() ).to.equal( initialFrags + 1 )
+            end
         }
     }
 } )
-

@@ -42,10 +42,11 @@ Simply run `gluatest_run_tests` in the server console to run the test suite. Thi
 ### Test structure
 All unit tests _(the primary type of test you'll probably be writing)_ go in the `lua/tests/gmod/unit/` dir.
 
-It's scoped into three Sections right now:
+It's scoped into four Sections right now:
 - Globals _(All global Functions)_
 - Classes _(Tests for each Class type like `Entity`, `PhysObj`, `IMesh`, etc.)_
 - Libraries _(Tests for all libraries, like `bit`, `ents`, etc.)_
+- Hooks _(Tests for each hook, like `GM:EntityTakeDamage` or `ENTITY:OnTakeDamage`)_
 
 Inside each Section, we create new directories for each sub-object.
 

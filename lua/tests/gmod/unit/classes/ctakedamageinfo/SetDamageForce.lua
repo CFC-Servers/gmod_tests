@@ -1,4 +1,4 @@
-return {
+return WithDamageTools( {
     groupName = "CTakeDamageInfo:SetDamageForce",
 
     beforeEach = function( state )
@@ -84,7 +84,47 @@ return {
                 local testFunc = function() state.dmgInfo:SetDamageForce() end
                 expect( testFunc ).to.errWith( [[bad argument #1 to 'SetDamageForce' (Vector expected, got no value)]] )
             end
+        },
+
+        {
+            name = "Pushes a prop by the force divided by its mass",
+            func = function( state )
+                local barrel = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+                local physObj = barrel:GetPhysicsObject()
+
+                state.dmgInfo:SetDamageType( DMG_BULLET )
+                state.dmgInfo:SetDamageForce( Vector( 100, 0, 0 ) * physObj:GetMass() )
+                barrel:TakeDamageInfo( state.dmgInfo )
+
+                expect( physObj:GetVelocity().x ).to.aboutEqual( 100, 0.01 )
+            end
+        },
+
+        {
+            name = "Does not push a prop when no damage type is set",
+            func = function( state )
+                local barrel = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+                local physObj = barrel:GetPhysicsObject()
+
+                state.dmgInfo:SetDamage( 10 )
+                state.dmgInfo:SetDamageForce( Vector( 100, 0, 0 ) * physObj:GetMass() )
+                barrel:TakeDamageInfo( state.dmgInfo )
+
+                expect( physObj:GetVelocity().x ).to.equal( 0 )
+            end
+        },
+
+        {
+            name = "Does not push players",
+            func = function( state )
+                state.dmgInfo:SetDamage( 10 )
+                state.dmgInfo:SetDamageType( DMG_BULLET )
+                state.dmgInfo:SetDamageForce( Vector( 100000, 0, 0 ) )
+                state.victim:TakeDamageInfo( state.dmgInfo )
+
+                expect( state.victim:Health() ).to.equal( 90 )
+                expect( state.victim:GetVelocity().x ).to.equal( 0 )
+            end
         }
     }
-}
-
+} )

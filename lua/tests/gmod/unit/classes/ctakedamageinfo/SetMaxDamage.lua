@@ -1,4 +1,4 @@
-return {
+return WithDamageTools( {
     groupName = "CTakeDamageInfo:SetMaxDamage",
 
     beforeEach = function( state )
@@ -119,7 +119,17 @@ return {
                 local testFunc = function() state.dmgInfo:SetMaxDamage() end
                 expect( testFunc ).to.errWith( [[bad argument #1 to 'SetMaxDamage' (number expected, got no value)]] )
             end
+        },
+
+        {
+            name = "Does not change how much health is lost",
+            func = function( state )
+                state.dmgInfo:SetDamage( 10 )
+                state.dmgInfo:SetMaxDamage( 5 )
+
+                state.victim:TakeDamageInfo( state.dmgInfo )
+                expect( state.victim:Health() ).to.equal( 90 )
+            end
         }
     }
-}
-
+} )
