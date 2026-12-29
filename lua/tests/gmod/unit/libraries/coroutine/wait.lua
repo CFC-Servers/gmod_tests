@@ -15,7 +15,6 @@ return {
             timeout = 0.75,
             func = function()
                 local expected = "Hello World"
-                print( "coro", coroutine.running() )
 
                 local co = coroutine.create( function()
                     coroutine.wait( 0.25 )
