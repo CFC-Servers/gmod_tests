@@ -33,9 +33,23 @@ local function recursiveDelete( path )
     file.Delete( path )
 end
 
+local dirCount = 0
+
+--- Creates an empty directory for a single test case
+--- @return string path The path to the directory, relative to DATA
+local function makeTestDir()
+    dirCount = dirCount + 1
+
+    local path = testPath .. "/case_" .. dirCount
+    file.CreateDir( path )
+
+    return path
+end
+
 local function getNewFileState()
     --- @class GmodTests_FileState
-    local fileState = {}
+    --- @field dir string An empty directory for this test case, relative to DATA
+    local fileState = { dir = makeTestDir() }
 
     --- @class FileInfo
     --- @field file File The file object
@@ -96,6 +110,8 @@ WithFileTestTools = function( testGroup )
 
             file.Delete( fileInfo.path )
         end
+
+        recursiveDelete( state.dir )
 
         if _afterEach then _afterEach( state ) end
     end
