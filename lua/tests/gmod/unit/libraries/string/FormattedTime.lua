@@ -37,6 +37,9 @@ return {
                 local formatted = string.FormattedTime( 90, "%02i:%02i:%02i" )
                 expect( formatted ).to.equal( "01:30:00" )
 
+                local fractional = string.FormattedTime( 90.5, "%02i:%02i:%02i" )
+                expect( fractional ).to.equal( "01:30:500" )
+
                 local zero = string.FormattedTime( 0, "%02i:%02i:%02i" )
                 expect( zero ).to.equal( "00:00:00" )
             end

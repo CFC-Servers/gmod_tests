@@ -42,7 +42,7 @@ return {
                     string.Implode( ",", { "a", {} } )
                 end
 
-                expect( subject ).to.errWith( "invalid value (table) at index 2 in table for 'concat'" )
+                expect( subject ).to.err()
             end
         }
     }

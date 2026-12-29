@@ -73,10 +73,13 @@ return {
         },
 
         {
-            name = "Treats pattern characters literally when withpattern is false",
+            name = "Treats pattern characters literally when withpattern is false or omitted",
             func = function()
-                local parts = string.Explode( ".", "a.b.c" )
-                expect( parts ).to.deepEqual( { "a", "b", "c" } )
+                local explicit = string.Explode( ".", "a.b.c", false )
+                expect( explicit ).to.deepEqual( { "a", "b", "c" } )
+
+                local omitted = string.Explode( ".", "a.b.c" )
+                expect( omitted ).to.deepEqual( { "a", "b", "c" } )
             end
         }
     }

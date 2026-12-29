@@ -110,11 +110,11 @@ return {
         {
             name = "Matches at most one occurrence with the question mark",
             func = function()
-                local present = string.match( "color", "colou?r" )
-                expect( present ).to.equal( "color" )
+                local absent = string.match( "color", "colou?r" )
+                expect( absent ).to.equal( "color" )
 
-                local absent = string.match( "colour", "colou?r" )
-                expect( absent ).to.equal( "colour" )
+                local present = string.match( "colour", "colou?r" )
+                expect( present ).to.equal( "colour" )
             end
         },
 
@@ -219,8 +219,8 @@ return {
         {
             name = "Matches transitions with the frontier pattern",
             func = function()
-                local word = string.match( "THE (quick) fox", "%f[%a]%a+%f[%A]" )
-                expect( word ).to.equal( "THE" )
+                local wholeWord = string.match( "foo1 bar", "%f[%w]%a+%f[%W]" )
+                expect( wholeWord ).to.equal( "bar" )
             end
         },
 
@@ -241,8 +241,8 @@ return {
         {
             name = "Starts matching from the startPosition argument",
             func = function()
-                local second = string.match( "abcabc", "abc", 2 )
-                expect( second ).to.equal( "abc" )
+                local secondPosition = string.match( "abcabc", "()abc", 2 )
+                expect( secondPosition ).to.equal( 4 )
 
                 local fromNegative = string.match( "abcdef", "%a+", -2 )
                 expect( fromNegative ).to.equal( "ef" )

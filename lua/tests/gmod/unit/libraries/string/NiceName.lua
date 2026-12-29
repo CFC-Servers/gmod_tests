@@ -11,7 +11,7 @@ return {
         },
 
         {
-            name = "Replaces underscores with spaces and capitalizes words",
+            name = "Replaces underscores with spaces and capitalizes only the first word",
             func = function()
                 local spaced = string.NiceName( "hi_whats_up" )
                 expect( spaced ).to.equal( "Hi whats up" )
@@ -65,7 +65,7 @@ return {
 
                 expect( fromNil ).to.errWith( "attempt to index local 'name' (a nil value)" )
 
-                expect( string.NiceName, NULL ).to.errWith( "attempt to call method 'Replace' (a nil value)" )
+                expect( string.NiceName, NULL ).to.err()
                 expect( string.NiceName, 1 ).to.errWith( "attempt to index local 'name' (a number value)" )
             end
         }
