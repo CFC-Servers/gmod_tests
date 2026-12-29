@@ -1,2 +1,6 @@
 .vscode/settings.json
 gluatest-run.log
+
+docs/
+
+SOURCE_REFERENCE.md
