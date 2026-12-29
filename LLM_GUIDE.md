@@ -90,11 +90,14 @@ These live in `lua/gluatest/extensions/`. Check there before writing your own, a
 | Helper | Use it for |
 |---|---|
 | `WithTestEntity( group, config? )` | A fresh `state.ent` for each case, available in `beforeEach` and `afterEach` and removed after `afterEach` |
-| `MakeTestEntity( class?, model?, spawn?, freeze? )` | A one-off entity. You have to remove it in `cleanup` |
+| `MakeTestEntity( class?, model?, spawn?, freeze?, pos? )` | A one-off entity. You have to remove it in `cleanup` |
 | `WithDamageTools( group )` | Tests that hurt things. Each case gets two living bots, `state.victim` and `state.attacker`, and `state.makeDamage`. `state.addEntity` spawns an entity and removes it afterwards, and `state.recordHooks` lists which hooks ran, in order. Includes `WithBotTestTools` |
 | `WithBotTestTools( group, config? )` | `state.addBot()`, `state.addBots( n )`, `state.kickBot( bot )`, `state.kickAllBots()` |
 | `WithFileTestTools( group )` | `state.getTestFile( name, write? )`, closed and deleted afterwards. `state.dir` is an empty directory in `DATA` for each case, deleted with its contents |
 | `WithPhysicsPlatform( group )` | A frozen `state.platform` with a `state.box` about to land on it, for testing contact between physics objects |
+| `WithBoneTools( group )` | Bones and attachments. `state.ent` is a character whose head is `state.headBone`, `state.prop` has a single bone, and `state.modelless` has no model |
+| `WithBoneFollowerEntity( group )` | A scripted `state.ent` that can create bone followers |
+| `WithParentTools( group )` | A `state.parent` character and a `state.child` prop, which aren't parented yet |
 | `MakePhysicsBox( pos, halfSize, material? )` | A one-off box with physics, which starts asleep. You have to remove it in `cleanup` |
 | `WaitForTicks( n )`, `WaitForEmptyServer()` | Waiting inside cases with both `async = true` and `coroutine = true` |
 | `WHEN_NO_HUMANS` | A `when` condition for cases that a connected player would disrupt |
@@ -106,6 +109,7 @@ These live in `lua/gluatest/extensions/`. Check there before writing your own, a
 - Spawning a bot kills any player standing on its spawn point. `WithDamageTools` moves its bots away, but `WithBotTestTools` doesn't.
 - Bots are pooled and reused, so set any state your case depends on. If you need an exact player count, call `state.kickAllBots()` and then `WaitForEmptyServer()` first.
 - CI runs on `gm_glua_tests`. The local runner defaults to `gm_construct`, where map-gated cases are skipped. Say so when you report results.
+- The server caches bone and attachment positions for 0.1 seconds, and on older builds even moving the entity doesn't refresh them. Use `WaitForTicks( 10 )` before reading them again.
 - New helpers follow the rules in `lua/gluatest/extensions/a_README.md`.
 
 ## Branch differences
