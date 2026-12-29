@@ -33,7 +33,8 @@ return WithTestEntity( {
         },
 
         {
-            name = "Stops the object with a very high coefficient",
+            name = "Stops the object with a very high coefficient (x86-64)",
+            when = IS_X86_64_BRANCH,
             async = true,
             coroutine = true,
             func = function( state )
@@ -54,7 +55,30 @@ return WithTestEntity( {
         },
 
         {
-            name = "Doesn't slow the object down with a coefficient of 0",
+            name = "Ignores a very high coefficient (base)",
+            when = not IS_X86_64_BRANCH,
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+
+                physObj:EnableGravity( false )
+                physObj:EnableCollisions( false )
+                physObj:SetAngleDragCoefficient( 1000 )
+                physObj:SetAngleVelocity( Vector( 0, 0, 1000 ) )
+
+                WaitForTicks( 20 )
+
+                local spin = physObj:GetAngleVelocity().z
+                expect( spin ).to.beBetween( 700, 800 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Doesn't slow the object down with a coefficient of 0 (x86-64)",
+            when = IS_X86_64_BRANCH,
             async = true,
             coroutine = true,
             func = function( state )
@@ -75,7 +99,30 @@ return WithTestEntity( {
         },
 
         {
-            name = "Doesn't speed the object up with a negative coefficient",
+            name = "Slows the object down even with a coefficient of 0 (base)",
+            when = not IS_X86_64_BRANCH,
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+
+                physObj:EnableGravity( false )
+                physObj:EnableCollisions( false )
+                physObj:SetAngleDragCoefficient( 0 )
+                physObj:SetAngleVelocity( Vector( 0, 0, 1000 ) )
+
+                WaitForTicks( 20 )
+
+                local spin = physObj:GetAngleVelocity().z
+                expect( spin ).to.beBetween( 700, 800 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Doesn't speed the object up with a negative coefficient (x86-64)",
+            when = IS_X86_64_BRANCH,
             async = true,
             coroutine = true,
             func = function( state )
@@ -90,6 +137,28 @@ return WithTestEntity( {
 
                 local spin = physObj:GetAngleVelocity().z
                 expect( spin ).to.aboutEqual( 1000, 1 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Slows the object down even with a negative coefficient (base)",
+            when = not IS_X86_64_BRANCH,
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+
+                physObj:EnableGravity( false )
+                physObj:EnableCollisions( false )
+                physObj:SetAngleDragCoefficient( -5 )
+                physObj:SetAngleVelocity( Vector( 0, 0, 1000 ) )
+
+                WaitForTicks( 20 )
+
+                local spin = physObj:GetAngleVelocity().z
+                expect( spin ).to.beBetween( 700, 800 )
 
                 done()
             end
