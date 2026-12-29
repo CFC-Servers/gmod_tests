@@ -56,6 +56,20 @@ return WithTestEntity( {
                 local asleep = physObj:IsAsleep()
                 expect( asleep ).to.beTrue()
             end
+        },
+
+        {
+            name = "Errors after the physics object is destroyed",
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+                state.ent:PhysicsDestroy()
+
+                local subject = function()
+                    physObj:IsAsleep()
+                end
+
+                expect( subject ).to.errWith( "Tried to use a NULL physics object!" )
+            end
         }
     }
 }, { shouldSpawn = true } )

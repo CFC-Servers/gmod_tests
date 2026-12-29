@@ -63,6 +63,20 @@ return WithTestEntity( {
                 expect( inertia.y ).to.aboutEqual( 2, 0.001 )
                 expect( inertia.z ).to.aboutEqual( 4, 0.001 )
             end
+        },
+
+        {
+            name = "Errors after the physics object is destroyed",
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+                state.ent:PhysicsDestroy()
+
+                local subject = function()
+                    physObj:GetInertia()
+                end
+
+                expect( subject ).to.errWith( "Tried to use a NULL physics object!" )
+            end
         }
     }
 }, { shouldSpawn = true } )

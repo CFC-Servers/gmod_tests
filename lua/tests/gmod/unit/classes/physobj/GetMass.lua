@@ -44,6 +44,20 @@ return WithTestEntity( {
                 local mass = physObj:GetMass()
                 expect( mass ).to.equal( 20 )
             end
+        },
+
+        {
+            name = "Errors after the physics object is destroyed",
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+                state.ent:PhysicsDestroy()
+
+                local subject = function()
+                    physObj:GetMass()
+                end
+
+                expect( subject ).to.errWith( "Tried to use a NULL physics object!" )
+            end
         }
     }
 }, { shouldSpawn = true } )

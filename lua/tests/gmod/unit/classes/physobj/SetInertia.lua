@@ -105,6 +105,20 @@ return WithTestEntity( {
 
                 expect( subject ).to.errWith( "bad argument #1 to 'SetInertia' (Vector expected, got number)" )
             end
+        },
+
+        {
+            name = "Errors after the physics object is destroyed",
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+                state.ent:PhysicsDestroy()
+
+                local subject = function()
+                    physObj:SetInertia( Vector( 1, 1, 1 ) )
+                end
+
+                expect( subject ).to.errWith( "Tried to use a NULL physics object!" )
+            end
         }
     }
 }, { shouldSpawn = true } )

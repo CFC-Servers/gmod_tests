@@ -114,6 +114,20 @@ return WithTestEntity( {
 
                 expect( subject ).to.errWith( "bad argument #1 to 'HasGameFlag' (number expected, got string)" )
             end
+        },
+
+        {
+            name = "Errors after the physics object is destroyed",
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+                state.ent:PhysicsDestroy()
+
+                local subject = function()
+                    physObj:HasGameFlag( FVPHYSICS_NO_IMPACT_DMG )
+                end
+
+                expect( subject ).to.errWith( "Tried to use a NULL physics object!" )
+            end
         }
     }
 }, { shouldSpawn = true } )

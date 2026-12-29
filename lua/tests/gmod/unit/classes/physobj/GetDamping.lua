@@ -33,6 +33,20 @@ return WithTestEntity( {
                 expect( linear ).to.equal( 1.5 )
                 expect( angular ).to.equal( 2.5 )
             end
+        },
+
+        {
+            name = "Errors after the physics object is destroyed",
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+                state.ent:PhysicsDestroy()
+
+                local subject = function()
+                    physObj:GetDamping()
+                end
+
+                expect( subject ).to.errWith( "Tried to use a NULL physics object!" )
+            end
         }
     }
 }, { shouldSpawn = true } )

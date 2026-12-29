@@ -21,6 +21,20 @@ return WithTestEntity( {
                 local rotDamping = physObj:GetRotDamping()
                 expect( rotDamping ).to.equal( 2.5 )
             end
+        },
+
+        {
+            name = "Errors after the physics object is destroyed",
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+                state.ent:PhysicsDestroy()
+
+                local subject = function()
+                    physObj:GetRotDamping()
+                end
+
+                expect( subject ).to.errWith( "Tried to use a NULL physics object!" )
+            end
         }
     }
 }, { shouldSpawn = true } )

@@ -189,6 +189,51 @@ return WithTestEntity( {
 
                 expect( subject ).to.errWith( "bad argument #1 to 'SetMass' (number expected, got string)" )
             end
+        },
+
+        {
+            name = "Doesn't change how fast the object falls without drag",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                state.heavy = MakeTestEntity( nil, nil, true )
+
+                local light = state.ent:GetPhysicsObject()
+                light:EnableCollisions( false )
+                light:EnableDrag( false )
+                light:SetMass( 1 )
+
+                local heavy = state.heavy:GetPhysicsObject()
+                heavy:EnableCollisions( false )
+                heavy:EnableDrag( false )
+                heavy:SetMass( 5000 )
+
+                WaitForTicks( 20 )
+
+                local lightHeight = light:GetPos().z
+                local heavyHeight = heavy:GetPos().z
+                expect( lightHeight ).to.beLessThan( -10 )
+                expect( heavyHeight ).to.aboutEqual( lightHeight, 0.1 )
+
+                done()
+            end,
+            cleanup = function( state )
+                SafeRemoveEntity( state.heavy )
+            end
+        },
+
+        {
+            name = "Errors after the physics object is destroyed",
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+                state.ent:PhysicsDestroy()
+
+                local subject = function()
+                    physObj:SetMass( 10 )
+                end
+
+                expect( subject ).to.errWith( "Tried to use a NULL physics object!" )
+            end
         }
     }
 }, { shouldSpawn = true } )

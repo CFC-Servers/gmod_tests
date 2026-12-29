@@ -100,6 +100,58 @@ return WithTestEntity( {
                 local asleep = physObj:IsAsleep()
                 expect( asleep ).to.beTrue()
             end
+        },
+
+        {
+            name = "Makes the object fall when enabled",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+
+                physObj:EnableCollisions( false )
+                physObj:EnableGravity( true )
+
+                WaitForTicks( 20 )
+
+                local height = physObj:GetPos().z
+                expect( height ).to.beLessThan( -10 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Keeps the object in the air when disabled",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+
+                physObj:EnableCollisions( false )
+                physObj:EnableGravity( false )
+
+                WaitForTicks( 20 )
+
+                local height = physObj:GetPos().z
+                expect( height ).to.aboutEqual( 0, 0.01 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Errors after the physics object is destroyed",
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+                state.ent:PhysicsDestroy()
+
+                local subject = function()
+                    physObj:EnableGravity( true )
+                end
+
+                expect( subject ).to.errWith( "Tried to use a NULL physics object!" )
+            end
         }
     }
 }, { shouldSpawn = true } )

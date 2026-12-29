@@ -1,13 +1,13 @@
 --- @type GLuaTest_TestGroup
 return {
-    groupName = "Vector:__mul",
+    groupName = "Vector:Mul",
 
     cases = {
         {
             name = "Exists on the Vector meta table",
             func = function()
                 local meta = FindMetaTable( "Vector" )
-                expect( meta.__mul ).to.beA( "function" )
+                expect( meta.Mul ).to.beA( "function" )
             end
         },
 
@@ -24,7 +24,7 @@ return {
         },
 
         {
-            name = "Calculates correctly when given a number multiplier argument",
+            name = "Calculates correctly when given a Vector multiplier argument",
             func = function()
                 local a = Vector( 1, 2, 3 )
                 local b = Vector( 2, 3, 4 )

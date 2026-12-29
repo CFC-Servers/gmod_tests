@@ -115,6 +115,92 @@ return WithTestEntity( {
 
                 expect( subject ).to.errWith( "bad argument #2 to 'SetDamping' (number expected, got no value)" )
             end
+        },
+
+        {
+            name = "Slows a moving object down when gravity is enabled",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+
+                physObj:EnableDrag( false )
+                physObj:EnableCollisions( false )
+                physObj:SetDamping( 5, 5 )
+                physObj:SetVelocity( Vector( 100, 0, 0 ) )
+                physObj:SetAngleVelocity( Vector( 0, 0, 100 ) )
+
+                WaitForTicks( 20 )
+
+                local speed = physObj:GetVelocity().x
+                expect( speed ).to.beBetween( 1, 50 )
+
+                local spin = physObj:GetAngleVelocity().z
+                expect( spin ).to.beBetween( 1, 50 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Does nothing to a moving object when gravity is disabled",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+
+                physObj:EnableGravity( false )
+                physObj:EnableDrag( false )
+                physObj:EnableCollisions( false )
+                physObj:SetDamping( 5, 5 )
+                physObj:SetVelocity( Vector( 100, 0, 0 ) )
+                physObj:SetAngleVelocity( Vector( 0, 0, 100 ) )
+
+                WaitForTicks( 20 )
+
+                local speed = physObj:GetVelocity().x
+                expect( speed ).to.aboutEqual( 100, 0.1 )
+
+                local spin = physObj:GetAngleVelocity().z
+                expect( spin ).to.aboutEqual( 100, 0.1 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Speeds a moving object up when the damping is negative",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+
+                physObj:EnableDrag( false )
+                physObj:EnableCollisions( false )
+                physObj:SetDamping( -5, 0 )
+                physObj:SetVelocity( Vector( 100, 0, 0 ) )
+
+                WaitForTicks( 20 )
+
+                local speed = physObj:GetVelocity().x
+                expect( speed ).to.beGreaterThan( 150 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Errors after the physics object is destroyed",
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+                state.ent:PhysicsDestroy()
+
+                local subject = function()
+                    physObj:SetDamping( 1, 1 )
+                end
+
+                expect( subject ).to.errWith( "Tried to use a NULL physics object!" )
+            end
         }
     }
 }, { shouldSpawn = true } )

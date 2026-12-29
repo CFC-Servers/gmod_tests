@@ -35,6 +35,43 @@ return WithTestEntity( {
                 local motionEnabled = physObj:IsMotionEnabled()
                 expect( motionEnabled ).to.beFalse()
             end
+        },
+
+        {
+            name = "Makes a sleeping object fall again",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+
+                physObj:EnableCollisions( false )
+                physObj:Sleep()
+
+                WaitForTicks( 5 )
+
+                physObj:Wake()
+
+                WaitForTicks( 20 )
+
+                local height = physObj:GetPos().z
+                expect( height ).to.beLessThan( -10 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Errors after the physics object is destroyed",
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+                state.ent:PhysicsDestroy()
+
+                local subject = function()
+                    physObj:Wake()
+                end
+
+                expect( subject ).to.errWith( "Tried to use a NULL physics object!" )
+            end
         }
     }
 }, { shouldSpawn = true } )

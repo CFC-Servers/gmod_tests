@@ -53,6 +53,20 @@ return WithTestEntity( {
                 local gravityEnabled = physObj:IsGravityEnabled()
                 expect( gravityEnabled ).to.beFalse()
             end
+        },
+
+        {
+            name = "Errors after the physics object is destroyed",
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+                state.ent:PhysicsDestroy()
+
+                local subject = function()
+                    physObj:IsGravityEnabled()
+                end
+
+                expect( subject ).to.errWith( "Tried to use a NULL physics object!" )
+            end
         }
     }
 }, { shouldSpawn = true } )
