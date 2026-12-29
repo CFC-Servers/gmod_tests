@@ -22,7 +22,7 @@ If `SOURCE_REFERENCE.md` exists in the repo root, read it too. It is a local, un
 
 ## Workflow
 
-1. **Read the wiki page.** Use the gmodwiki MCP server if you have it. Every warning, note and bug on the page is a candidate case.
+1. **Read the wiki page.** Use the gmodwiki MCP server if you have it, or `https://gmodwiki.com/<Page>`. Every warning, note and bug on the page is a candidate case.
 2. **Read the implementation if it's Lua.** Much of the standard library is in [`garrysmod/lua/includes`](https://github.com/Facepunch/garrysmod/tree/master/garrysmod/lua/includes).
 3. **List what you don't know.** Cover `nil`, missing arguments, wrong types, zero, negatives, fractions, `NULL` entities, and the values on each side of any documented limit.
 4. **Probe a real server.** Use the skill's throwaway experiment workflow to answer the whole list in one run. Don't write expectations from memory, the wiki, or source code alone.
@@ -178,7 +178,7 @@ gh issue edit 42 --repo CFC-Servers/gmod_tests --body-file <temp file>
 
 Do this only when asked to work on wiki edits. For each unticked entry:
 
-1. Read the page's markup at `https://wiki.facepunch.com/gmod/<Page>~edit`, since the edit has to match it. If you only need the content, [gmodwiki.com](https://gmodwiki.com) is always up to date.
+1. Read the page with the gmodwiki MCP server, or at `https://gmodwiki.com/<Page>`.
 2. If the page is already fixed, tick the entry and move on.
 3. Check that the linked test still passes and still says the same thing.
 4. Give the maintainer the exact markup and where it goes. Keep it short and match the page's style, using `<note>`, `<warning>`, `<bug>` and `<page>` where they fit.
