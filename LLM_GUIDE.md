@@ -91,7 +91,7 @@ These live in `lua/gluatest/extensions/`. Check there before writing your own, a
 | `WithTestEntity( group, config? )` | A fresh `state.ent` for each case, removed afterwards. It **replaces** the group's own `beforeEach` and `afterEach`, so use `config.createdCallback` for extra setup |
 | `MakeTestEntity( class?, model?, spawn?, freeze? )` | A one-off entity. You have to remove it in `cleanup` |
 | `WithBotTestTools( group, config? )` | `state.addBot()`, `state.addBots( n )`, `state.kickBot( bot )`, `state.kickAllBots()` |
-| `WithFileTestTools( group )` | `state.getTestFile( name, write? )`, closed and deleted afterwards |
+| `WithFileTestTools( group )` | `state.getTestFile( name, write? )`, closed and deleted afterwards. `state.dir` is an empty directory in `DATA` for each case, deleted with its contents |
 | `WaitForTicks( n )`, `WaitForEmptyServer()` | Waiting inside cases with both `async = true` and `coroutine = true` |
 | `WHEN_NO_HUMANS` | A `when` condition for cases that a connected player would disrupt |
 | `TestMap.IsRunningTestMap`, `TestMap:GetRoom( name )` | Cases that need `gm_glua_tests`, such as PVS and PAS tests |
