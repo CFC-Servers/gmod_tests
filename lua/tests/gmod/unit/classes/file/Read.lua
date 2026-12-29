@@ -36,6 +36,21 @@ return WithFileTestTools( {
                 local b = state.getTestFile( "Read" )
                 expect( b:Read() ).to.equal( expected )
             end
+        },
+
+        {
+            name = "Returns nil when the position is far past the end of the file",
+            func = function( state )
+                local a = state.getTestFile( "Read", true )
+                a:Write( "Hello World" )
+                a:Close()
+
+                local b = state.getTestFile( "Read" )
+                b:Seek( 0x65680000 )
+
+                local pastEnd = b:Read( 1 )
+                expect( pastEnd ).to.beNil()
+            end
         }
     }
 } )
