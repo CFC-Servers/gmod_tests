@@ -1,4 +1,4 @@
-return {
+return WithDamageTools( {
     groupName = "CTakeDamageInfo:SetBaseDamage",
 
     beforeEach = function( state )
@@ -100,7 +100,17 @@ return {
                 local testFunc = function() state.dmgInfo:SetBaseDamage() end
                 expect( testFunc ).to.errWith( [[bad argument #1 to 'SetBaseDamage' (number expected, got no value)]] )
             end
+        },
+
+        {
+            name = "Does not change how much health is lost",
+            func = function( state )
+                state.dmgInfo:SetDamage( 10 )
+                state.dmgInfo:SetBaseDamage( 50 )
+
+                state.victim:TakeDamageInfo( state.dmgInfo )
+                expect( state.victim:Health() ).to.equal( 90 )
+            end
         }
     }
-}
-
+} )

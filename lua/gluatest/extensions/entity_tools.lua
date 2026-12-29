@@ -36,16 +36,16 @@ end
 WithTestEntity = function( testGroup, config )
     config = config or {}
 
-    testGroup.beforeEach = function( state )
+    local function setup( state )
         state.ent = MakeTestEntity( config.class, config.model, config.shouldSpawn, config.shouldFreeze )
 
         local cb = config.createdCallback
         if cb then cb( state.ent ) end
     end
 
-    testGroup.afterEach = function( state )
+    local function teardown( state )
         SafeRemoveEntity( state.ent )
     end
 
-    return testGroup
+    return WrapTestGroup( testGroup, setup, teardown )
 end

@@ -1,3 +1,5 @@
+AddCSLuaFile()
+
 local testPath = "gmod_tests_file_tests"
 file.CreateDir( testPath )
 
@@ -90,15 +92,11 @@ end
 --- @param testGroup GmodTests_TestGroupWithFileTools The test group to set up
 --- @return GmodTests_TestGroupWithFileTools The test group with file tools set up
 WithFileTestTools = function( testGroup )
-    local _beforeEach = testGroup.beforeEach
-    testGroup.beforeEach = function( state )
+    local function setup( state )
         table.Merge( state, getNewFileState() )
-
-        if _beforeEach then _beforeEach( state ) end
     end
 
-    local _afterEach = testGroup.afterEach
-    testGroup.afterEach = function( state )
+    local function teardown( state )
         if not state.files then return end
 
         for _, fileInfo in ipairs( state.files ) do
@@ -112,11 +110,9 @@ WithFileTestTools = function( testGroup )
         end
 
         recursiveDelete( state.dir )
-
-        if _afterEach then _afterEach( state ) end
     end
 
-    return testGroup
+    return WrapTestGroup( testGroup, setup, teardown )
 end
 
 -- Cleanup the test dir after the tests are done

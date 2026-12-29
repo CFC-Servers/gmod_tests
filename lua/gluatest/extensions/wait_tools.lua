@@ -31,15 +31,13 @@ local function create()
     WaitTools.WaitForTicks = function( ticks )
         local co = coroutine.running()
 
-        local counter = 0
+        local endTick = engine.TickCount() + ticks
         local identifier = getWaitIdentifier()
         hook.Add( "Think", identifier, function()
-            counter = counter + 1
+            if engine.TickCount() < endTick then return end
 
-            if counter >= ticks then
-                hook.Remove( "Think", identifier )
-                coroutine.resume( co )
-            end
+            hook.Remove( "Think", identifier )
+            coroutine.resume( co )
         end )
 
         return coroutine.yield()

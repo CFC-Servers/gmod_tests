@@ -1,4 +1,4 @@
-return {
+return WithDamageTools( {
     groupName = "CTakeDamageInfo:GetBaseDamage",
 
     beforeEach = function( state )
@@ -68,7 +68,19 @@ return {
             cleanup = function( state )
                 game.SetSkillLevel( state.originalSkill )
             end
+        },
+
+        {
+            name = "Returns the current damage until the base damage is set",
+            func = function( state )
+                state.dmgInfo:SetDamage( 10 )
+                state.dmgInfo:ScaleDamage( 2 )
+                expect( state.dmgInfo:GetBaseDamage() ).to.equal( 20 )
+
+                state.dmgInfo:SetBaseDamage( 7 )
+                state.dmgInfo:ScaleDamage( 2 )
+                expect( state.dmgInfo:GetBaseDamage() ).to.equal( 7 )
+            end
         }
     }
-}
-
+} )

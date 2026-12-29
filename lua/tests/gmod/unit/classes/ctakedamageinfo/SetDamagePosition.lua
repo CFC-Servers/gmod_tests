@@ -1,4 +1,4 @@
-return {
+return WithDamageTools( {
     groupName = "CTakeDamageInfo:SetDamagePosition",
 
     beforeEach = function( state )
@@ -84,7 +84,29 @@ return {
                 local testFunc = function() state.dmgInfo:SetDamagePosition() end
                 expect( testFunc ).to.errWith( [[bad argument #1 to 'SetDamagePosition' (Vector expected, got no value)]] )
             end
+        },
+
+        {
+            name = "Sets where a prop is pushed from",
+            func = function( state )
+                local barrel = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+                local physObj = barrel:GetPhysicsObject()
+                local center = physObj:LocalToWorld( physObj:GetMassCenter() )
+
+                state.dmgInfo:SetDamageType( DMG_BULLET )
+                state.dmgInfo:SetDamageForce( Vector( 100, 0, 0 ) * physObj:GetMass() )
+
+                state.dmgInfo:SetDamagePosition( center )
+                barrel:TakeDamageInfo( state.dmgInfo )
+                local spinFromCenter = physObj:GetAngleVelocity():Length()
+
+                state.dmgInfo:SetDamagePosition( center + Vector( 0, 0, 20 ) )
+                barrel:TakeDamageInfo( state.dmgInfo )
+                local spinFromTop = physObj:GetAngleVelocity():Length()
+
+                expect( spinFromCenter ).to.aboutEqual( 0, 0.1 )
+                expect( spinFromTop ).to.beGreaterThan( 100 )
+            end
         }
     }
-}
-
+} )

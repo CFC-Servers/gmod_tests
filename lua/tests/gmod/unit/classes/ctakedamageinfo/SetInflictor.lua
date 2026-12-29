@@ -1,4 +1,4 @@
-return {
+return WithDamageTools( {
     groupName = "CTakeDamageInfo:SetInflictor",
 
     beforeEach = function( state )
@@ -139,7 +139,24 @@ return {
                 local testFunc = function() state.dmgInfo:SetInflictor( NULL ) end
                 expect( testFunc ).to.errWith( [[Tried to use a NULL entity!]] )
             end
+        },
+
+        {
+            name = "Sets what a player is pushed away from",
+            func = function( state )
+                state.dmgInfo:SetDamage( 20 )
+                state.dmgInfo:SetAttacker( state.attacker )
+
+                state.victim:TakeDamageInfo( state.dmgInfo )
+                local withoutInflictor = state.victim:GetVelocity().x
+
+                state.dmgInfo:SetInflictor( state.attacker )
+                state.victim:TakeDamageInfo( state.dmgInfo )
+                local withInflictor = state.victim:GetVelocity().x
+
+                expect( withoutInflictor ).to.equal( 0 )
+                expect( withInflictor ).to.beLessThan( -50 )
+            end
         }
     }
-}
-
+} )

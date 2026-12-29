@@ -1,4 +1,4 @@
-return {
+return WithDamageTools( {
     groupName = "CTakeDamageInfo:SetDamageType",
 
     beforeEach = function( state )
@@ -119,7 +119,84 @@ return {
                 local testFunc = function() state.dmgInfo:SetDamageType() end
                 expect( testFunc ).to.errWith( [[bad argument #1 to 'SetDamageType' (number expected, got no value)]] )
             end
+        },
+
+        {
+            name = "Decides whether the damage force pushes a prop",
+            func = function( state )
+                local barrel = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+                local physObj = barrel:GetPhysicsObject()
+                local mass = physObj:GetMass()
+
+                local pushes = function( damageType )
+                    physObj:SetVelocity( Vector( 0, 0, 0 ) )
+
+                    state.dmgInfo:SetDamageType( damageType )
+                    state.dmgInfo:SetDamageForce( Vector( 100, 0, 0 ) * mass )
+                    barrel:TakeDamageInfo( state.dmgInfo )
+
+                    return physObj:GetVelocity().x > 1
+                end
+
+                local withForce = {
+                    DMG_BULLET, DMG_SLASH, DMG_VEHICLE, DMG_BLAST, DMG_CLUB, DMG_SHOCK, DMG_SONIC, DMG_ENERGYBEAM,
+                    DMG_NEVERGIB, DMG_ALWAYSGIB, DMG_REMOVENORAGDOLL, DMG_AIRBOAT, DMG_DISSOLVE, DMG_BLAST_SURFACE,
+                    DMG_DIRECT, DMG_BUCKSHOT, DMG_SNIPER, DMG_MISSILEDEFENSE
+                }
+                for _, damageType in ipairs( withForce ) do
+                    expect( pushes( damageType ) ).to.beTrue()
+                end
+
+                local withoutForce = {
+                    DMG_GENERIC, DMG_CRUSH, DMG_BURN, DMG_FALL, DMG_PREVENT_PHYSICS_FORCE, DMG_DROWN, DMG_PARALYZE,
+                    DMG_NERVEGAS, DMG_POISON, DMG_RADIATION, DMG_DROWNRECOVER, DMG_ACID, DMG_SLOWBURN, DMG_PHYSGUN,
+                    DMG_PLASMA
+                }
+                for _, damageType in ipairs( withoutForce ) do
+                    expect( pushes( damageType ) ).to.beFalse()
+                end
+            end
+        },
+
+        {
+            name = "Stops the damage force when DMG_PREVENT_PHYSICS_FORCE is added to another type",
+            func = function( state )
+                local barrel = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+                local physObj = barrel:GetPhysicsObject()
+
+                state.dmgInfo:SetDamageType( DMG_BULLET + DMG_PREVENT_PHYSICS_FORCE )
+                state.dmgInfo:SetDamageForce( Vector( 100, 0, 0 ) * physObj:GetMass() )
+                barrel:TakeDamageInfo( state.dmgInfo )
+
+                expect( physObj:GetVelocity().x ).to.equal( 0 )
+            end
+        },
+
+        {
+            name = "Changes how much health a wooden crate loses",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local crate = state.addEntity( "prop_physics", "models/props_junk/wood_crate001a.mdl" )
+                WaitForTicks( 2 )
+
+                local healthLost = function( damageType )
+                    crate:SetHealth( 100 )
+
+                    state.dmgInfo:SetDamage( 20 )
+                    state.dmgInfo:SetDamageType( damageType )
+                    crate:TakeDamageInfo( state.dmgInfo )
+
+                    return 100 - crate:Health()
+                end
+
+                expect( healthLost( DMG_GENERIC ) ).to.equal( 20 )
+                expect( healthLost( DMG_BULLET ) ).to.equal( 15 )
+                expect( healthLost( DMG_BLAST ) ).to.equal( 30 )
+                expect( healthLost( DMG_CLUB ) ).to.equal( 40 )
+
+                done()
+            end
         }
     }
-}
-
+} )
