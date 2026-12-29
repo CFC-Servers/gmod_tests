@@ -16,7 +16,7 @@ end
 --- The box starts awake at a height of 1015.5, and lands on the platform if nothing moves it
 --- @param testGroup table The test group to modify
 WithPhysicsPlatform = function( testGroup )
-    testGroup.beforeEach = function( state )
+    local function setup( state )
         state.platform = MakePhysicsBox( Vector( 0, 0, 1000 ), Vector( 40, 40, 5 ), "metal" )
         state.platform:GetPhysicsObject():EnableMotion( false )
 
@@ -24,10 +24,10 @@ WithPhysicsPlatform = function( testGroup )
         state.box:GetPhysicsObject():Wake()
     end
 
-    testGroup.afterEach = function( state )
+    local function teardown( state )
         SafeRemoveEntity( state.box )
         SafeRemoveEntity( state.platform )
     end
 
-    return testGroup
+    return WrapTestGroup( testGroup, setup, teardown )
 end
