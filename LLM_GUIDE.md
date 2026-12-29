@@ -159,32 +159,21 @@ expect( subject ).to.errWith( "bad argument #1 to 'rep' (string expected, got ni
 
 ## Wiki findings
 
-Findings go in the checklist in the body of [issue #42](https://github.com/CFC-Servers/gmod_tests/issues/42). Don't add comments or open new issues. The tests are the evidence, so an entry only says what's wrong and where it's proven.
+Findings go in [WIKI_FINDINGS.md](WIKI_FINDINGS.md), in the same PR as the tests that prove them. The entry format is at the top of that file.
 
 **Record it if the page would lead a developer to write broken code**: a wrong example, a false statement, a missing error, or an undocumented result from input people would realistically pass. Leave out trivia. It can still be a test case.
 
-Each wiki page gets one entry of one or two sentences, under a heading for its library or class:
-
-```md
-### string
-- [ ] [rep](https://wiki.facepunch.com/gmod/string.rep~edit): says fractional counts are rounded, but x86-64 truncates them (`2.7` repeats twice, not three times) · `string/rep.lua`
-```
-
 - Only record behavior you saw on a real server. Name the branches if they differ.
-- If the page already has an entry, update that entry.
-- Edit a fresh copy of the body, since someone else may have changed it:
-
-```sh
-gh issue view 42 --repo CFC-Servers/gmod_tests --json body --jq .body > <temp file>
-gh issue edit 42 --repo CFC-Servers/gmod_tests --body-file <temp file>
-```
+- Copy the wiki's exact words, so a later reader can tell whether the page has changed.
+- If the file already covers the problem, update that entry instead of adding another.
+- If a test case is renamed or its expectation changes, update the entries that cite it.
 
 ### Applying findings
 
-Do this only when asked to work on wiki edits. For each unticked entry:
+Do this only when asked to work on wiki edits. For each entry:
 
 1. Read the page with the gmodwiki MCP server, or at `https://gmodwiki.com/<Page>`.
-2. If the page is already fixed, tick the entry and move on.
-3. Check that the linked test still passes and still says the same thing.
-4. Give the maintainer the exact markup and where it goes. Keep it short and match the page's style, using `<note>`, `<warning>`, `<bug>` and `<page>` where they fit.
-5. Tick the entry once they confirm the edit is live.
+2. If the page is already fixed, delete the entry and move on.
+3. Check that the cited cases still pass and still say the same thing.
+4. Give the maintainer the exact markup, where it goes, and a link to `https://wiki.facepunch.com/gmod/<Page>~edit`. Keep it short and match the page's style, using `<note>`, `<warning>`, `<bug>` and `<page>` where they fit.
+5. Delete the entry once they confirm the edit is live.
