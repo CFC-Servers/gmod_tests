@@ -113,6 +113,7 @@ CI runs every test on `public`, `prerelease`, `dev` and `x86-64`. They differ in
 - Apple Silicon can only run `x86-64` locally. Get results for the other branches from a fresh CI run.
 - Don't reuse values from old CI logs. Builds change, and they describe the build from that day.
 - Gate on what causes the difference. For LuaJIT or number behavior, that's `IS_64BIT_BRANCH`. Changes often reach `dev` first, so `IS_BASE_BRANCH` doesn't mean "old behavior".
+- Don't gate on the "added in" date from the wiki. A newer `public` or `prerelease` build can still be missing something `dev` already has, so use a `VERSION` you've seen the change in.
 - Write gated cases in pairs, using a condition and its exact opposite. A skipped case doesn't fail CI, so two unrelated conditions can leave a branch untested without anyone noticing:
 
 ```lua

@@ -130,7 +130,7 @@ return WithDamageTools( {
 
         {
             name = "Deals the given damage type",
-            when = VERSION >= 261102,
+            when = VERSION >= 261211,
             func = function( state )
                 util.BlastDamage( state.attacker, state.attacker, state.center, 100, 50, DMG_CLUB )
                 expect( state.damageType ).to.equal( DMG_CLUB )
@@ -138,8 +138,8 @@ return WithDamageTools( {
         },
 
         {
-            name = "Ignores the given damage type (before 2026.11.02)",
-            when = VERSION < 261102,
+            name = "Ignores the given damage type (before 2026.12.11)",
+            when = VERSION < 261211,
             func = function( state )
                 util.BlastDamage( state.attacker, state.attacker, state.center, 100, 50, DMG_CLUB )
                 expect( state.damageType ).to.equal( DMG_BLAST )
