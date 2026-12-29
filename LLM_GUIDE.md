@@ -22,7 +22,7 @@ If `SOURCE_REFERENCE.md` exists in the repo root, read it too. It is a local, un
 
 ## Workflow
 
-1. **Read the wiki page.** Use the gmodwiki MCP server if you have it. Every warning, note and bug on the page is a candidate case.
+1. **Read the wiki page.** Use the gmodwiki MCP server if you have it, or `https://gmodwiki.com/<Page>`. Every warning, note and bug on the page is a candidate case.
 2. **Read the implementation if it's Lua.** Much of the standard library is in [`garrysmod/lua/includes`](https://github.com/Facepunch/garrysmod/tree/master/garrysmod/lua/includes).
 3. **List what you don't know.** Cover `nil`, missing arguments, wrong types, zero, negatives, fractions, `NULL` entities, and the values on each side of any documented limit.
 4. **Probe a real server.** Use the skill's throwaway experiment workflow to answer the whole list in one run. Don't write expectations from memory, the wiki, or source code alone.
@@ -46,7 +46,7 @@ Tests live under `lua/tests/gmod/unit/`, usually one file per function:
 
 When one file gets too big, split it into a directory named after the function, like `libraries/string/format/`.
 
-Unit tests check one function in isolation. How several functions work together belongs in `lua/tests/gmod/integration/`.
+If a function changes something in the game, test that effect as well as the value you can read back. Keep both in that function's file for now.
 
 ## House style
 
@@ -94,6 +94,8 @@ These live in `lua/gluatest/extensions/`. Check there before writing your own, a
 | `WithDamageTools( group )` | Tests that hurt things. Each case gets two living bots, `state.victim` and `state.attacker`, and `state.makeDamage`. `state.addEntity` spawns an entity and removes it afterwards, and `state.recordHooks` lists which hooks ran, in order. Includes `WithBotTestTools` |
 | `WithBotTestTools( group, config? )` | `state.addBot()`, `state.addBots( n )`, `state.kickBot( bot )`, `state.kickAllBots()` |
 | `WithFileTestTools( group )` | `state.getTestFile( name, write? )`, closed and deleted afterwards. `state.dir` is an empty directory in `DATA` for each case, deleted with its contents |
+| `WithPhysicsPlatform( group )` | A frozen `state.platform` with a `state.box` about to land on it, for testing contact between physics objects |
+| `MakePhysicsBox( pos, halfSize, material? )` | A one-off box with physics, which starts asleep. You have to remove it in `cleanup` |
 | `WaitForTicks( n )`, `WaitForEmptyServer()` | Waiting inside cases with both `async = true` and `coroutine = true` |
 | `WHEN_NO_HUMANS` | A `when` condition for cases that a connected player would disrupt |
 | `TestMap.IsRunningTestMap`, `TestMap:GetRoom( name )` | Cases that need `gm_glua_tests`, such as PVS and PAS tests |
@@ -181,7 +183,7 @@ gh issue edit 42 --repo CFC-Servers/gmod_tests --body-file <temp file>
 
 Do this only when asked to work on wiki edits. For each unticked entry:
 
-1. Read the live source at `https://wiki.facepunch.com/gmod/<Page>~edit`. Other wiki mirrors can be out of date.
+1. Read the page with the gmodwiki MCP server, or at `https://gmodwiki.com/<Page>`.
 2. If the page is already fixed, tick the entry and move on.
 3. Check that the linked test still passes and still says the same thing.
 4. Give the maintainer the exact markup and where it goes. Keep it short and match the page's style, using `<note>`, `<warning>`, `<bug>` and `<page>` where they fit.
