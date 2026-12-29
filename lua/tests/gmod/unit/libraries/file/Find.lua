@@ -219,6 +219,7 @@ return WithFileTestTools( {
 
         {
             name = "Doesn't list a slash as a directory in GAME",
+            when = VERSION >= 261211,
             func = function()
                 local _, folders = file.Find( "*", "GAME" )
                 local hasLua = table.HasValue( folders, "lua" )
@@ -226,6 +227,20 @@ return WithFileTestTools( {
 
                 expect( hasLua ).to.beTrue()
                 expect( hasSlash ).to.beFalse()
+            end
+        },
+
+        {
+            -- https://github.com/Facepunch/garrysmod-issues/issues/7123
+            name = "Lists a slash as a directory in GAME",
+            when = VERSION < 261211,
+            func = function()
+                local _, folders = file.Find( "*", "GAME" )
+                local hasLua = table.HasValue( folders, "lua" )
+                local hasSlash = table.HasValue( folders, "/" )
+
+                expect( hasLua ).to.beTrue()
+                expect( hasSlash ).to.beTrue()
             end
         },
 
