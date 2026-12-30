@@ -6,3 +6,5 @@ on:
 jobs:
   luals:
     uses: CFC-Servers/gmod_luals_workflow/.github/workflows/luals.yml@main
+    with:
+      libraries: CFC-Servers/GLuaTest

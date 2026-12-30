@@ -15,12 +15,10 @@ return WithFileTestTools( {
             func = function( state )
                 local f = state.getTestFile( "Close", true )
 
-                --- @diagnostic disable-next-line undefined-field
                 expect( f:__tostring() ).notTo.equal( "File [NULL]" )
 
                 f:Close()
 
-                --- @diagnostic disable-next-line undefined-field
                 expect( f:__tostring() ).to.equal( "File [NULL]" )
             end
         }

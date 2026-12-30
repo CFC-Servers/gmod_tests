@@ -82,6 +82,7 @@ return WithDamageTools( {
             name = "Does not block the damage when it returns a truthy value other than true",
             func = function( state )
                 hook.Add( "EntityTakeDamage", "GmodTests", function()
+                    ---@diagnostic disable-next-line: return-type-mismatch -- intentionally not a boolean
                     return 1
                 end )
 

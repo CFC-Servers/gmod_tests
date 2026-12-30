@@ -2,14 +2,6 @@
   "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
   "runtime.version": "LuaJIT",
   "hint.enable": false,
-  "diagnostics.globals": [
-    "expect",
-    "stub",
-    "done",
-    "fail",
-    "WaitForTicks",
-    "WaitForEmptyServer"
-  ],
   "diagnostics.disable": [
     "deprecated",
     "discard-returns",
