@@ -62,6 +62,140 @@ return WithEntityTools( {
         },
 
         {
+            name = "Returns the spawn position, even if nothing read it before the move (before 2026.12.11)",
+            when = VERSION < 261211,
+            func = function( state )
+                state.kleiner:SetPos( Vector( 100, 0, 0 ) )
+
+                local pos = state.kleiner:GetBonePosition( state.headBone )
+                expect( pos.x ).to.beLessThan( 50 )
+            end
+        },
+
+        {
+            name = "Returns the new position when nothing read it before the move (since 2026.12.11)",
+            when = VERSION >= 261211,
+            func = function( state )
+                state.kleiner:SetPos( Vector( 100, 0, 0 ) )
+
+                local pos = state.kleiner:GetBonePosition( state.headBone )
+                expect( pos.x ).to.beGreaterThan( 50 )
+            end
+        },
+
+        {
+            name = "Returns the old position for 0.1 seconds after the entity rotates (before 2026.12.11)",
+            when = VERSION < 261211,
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local before = state.kleiner:GetBonePosition( state.headBone )
+                state.kleiner:SetAngles( Angle( 90, 0, 0 ) )
+
+                WaitForTicks( 3 )
+                local cached = state.kleiner:GetBonePosition( state.headBone )
+                expect( cached:Distance( before ) ).to.aboutEqual( 0, 0.01 )
+
+                WaitForTicks( 10 )
+                local after = state.kleiner:GetBonePosition( state.headBone )
+                expect( after:Distance( before ) ).to.beGreaterThan( 50 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Returns the new position in the tick the entity rotates (since 2026.12.11)",
+            when = VERSION >= 261211,
+            func = function( state )
+                local before = state.kleiner:GetBonePosition( state.headBone )
+                state.kleiner:SetAngles( Angle( 90, 0, 0 ) )
+
+                local after = state.kleiner:GetBonePosition( state.headBone )
+                expect( after:Distance( before ) ).to.beGreaterThan( 50 )
+            end
+        },
+
+        {
+            name = "Returns the old position for 0.1 seconds after the entity's parent moves (before 2026.12.11)",
+            when = VERSION < 261211,
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local parent = state.addEntity( "prop_dynamic", "models/props_c17/oildrum001.mdl" )
+                state.kleiner:SetParent( parent )
+
+                local before = state.kleiner:GetBonePosition( state.headBone )
+                parent:SetPos( Vector( 100, 0, 0 ) )
+
+                WaitForTicks( 3 )
+                local cached = state.kleiner:GetBonePosition( state.headBone )
+                expect( cached:Distance( before ) ).to.aboutEqual( 0, 0.01 )
+
+                WaitForTicks( 10 )
+                local after = state.kleiner:GetBonePosition( state.headBone )
+                expect( after:Distance( before + Vector( 100, 0, 0 ) ) ).to.aboutEqual( 0, 0.01 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Returns the new position in the tick the entity's parent moves (since 2026.12.11)",
+            when = VERSION >= 261211,
+            func = function( state )
+                local parent = state.addEntity( "prop_dynamic", "models/props_c17/oildrum001.mdl" )
+                state.kleiner:SetParent( parent )
+
+                local before = state.kleiner:GetBonePosition( state.headBone )
+                parent:SetPos( Vector( 100, 0, 0 ) )
+
+                local after = state.kleiner:GetBonePosition( state.headBone )
+                expect( after:Distance( before + Vector( 100, 0, 0 ) ) ).to.aboutEqual( 0, 0.01 )
+            end
+        },
+
+        {
+            name = "Returns the old position for 0.1 seconds after the model scale changes",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local before = state.kleiner:GetBonePosition( state.headBone )
+                state.kleiner:SetModelScale( 2 )
+
+                WaitForTicks( 3 )
+                local cached = state.kleiner:GetBonePosition( state.headBone )
+                expect( cached:Distance( before ) ).to.aboutEqual( 0, 0.01 )
+
+                WaitForTicks( 10 )
+                local after = state.kleiner:GetBonePosition( state.headBone )
+                expect( after:Distance( before ) ).to.beGreaterThan( 50 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Returns the old position for 0.1 seconds after the sequence changes",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local before = state.kleiner:GetBonePosition( state.headBone )
+                state.kleiner:SetSequence( state.kleiner:LookupSequence( "sit" ) )
+
+                WaitForTicks( 3 )
+                local cached = state.kleiner:GetBonePosition( state.headBone )
+                expect( cached:Distance( before ) ).to.aboutEqual( 0, 0.01 )
+
+                WaitForTicks( 10 )
+                local after = state.kleiner:GetBonePosition( state.headBone )
+                expect( after:Distance( before ) ).to.beGreaterThan( 20 )
+
+                done()
+            end
+        },
+
+        {
             name = "Returns nil for a bone that doesn't exist",
             func = function( state )
                 local pos, ang = state.kleiner:GetBonePosition( state.kleiner:GetBoneCount() )

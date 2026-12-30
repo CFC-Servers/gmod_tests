@@ -3,12 +3,10 @@ return WithEntityTools( {
     groupName = "Entity:SetParent",
 
     beforeEach = function( state )
-        state.parent = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
-        state.parent:SetPos( Vector( 100, 0, 1000 ) )
+        state.parent = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl", { origin = "100 0 1000" } )
         state.eyes = state.parent:LookupAttachment( "eyes" )
 
-        state.child = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
-        state.child:SetPos( Vector( 150, 0, 1000 ) )
+        state.child = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl", { origin = "150 0 1000" } )
         state.child:GetPhysicsObject():EnableMotion( false )
     end,
 
@@ -88,8 +86,7 @@ return WithEntityTools( {
             async = true,
             coroutine = true,
             func = function( state )
-                local npc = state.addEntity( "npc_kleiner", "models/kleiner.mdl" )
-                npc:SetPos( Vector( 200, 0, 1000 ) )
+                local npc = state.addEntity( "npc_kleiner", "models/kleiner.mdl", { origin = "200 0 1000" } )
 
                 local function getHits()
                     local center = npc:WorldSpaceCenter()
@@ -154,6 +151,50 @@ return WithEntityTools( {
                 local eyesPos = state.parent:GetAttachment( state.eyes ).Pos
                 expect( eyesPos.x ).to.beGreaterThan( 290 )
                 expect( state.child:GetPos():Distance( eyesPos ) ).to.aboutEqual( 0, 0.01 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Uses the attachment's old position just after the parent moves (before 2026.12.11)",
+            when = VERSION < 261211,
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local oldEyesPos = state.parent:GetAttachment( state.eyes ).Pos
+                state.parent:SetPos( Vector( 300, 0, 1000 ) )
+                state.child:SetParent( state.parent, state.eyes )
+
+                local offset = state.child:GetLocalPos():Length()
+                expect( offset ).to.aboutEqual( Vector( 150, 0, 1000 ):Distance( oldEyesPos ), 0.01 )
+                expect( state.child:GetPos():Distance( Vector( 150, 0, 1000 ) ) ).to.aboutEqual( 0, 0.01 )
+
+                WaitForTicks( 10 )
+                state.parent:SetPos( Vector( 400, 0, 1000 ) )
+                expect( state.child:GetPos():Distance( Vector( 450, 0, 1000 ) ) ).to.aboutEqual( 0, 0.01 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Uses the attachment's new position just after the parent moves (since 2026.12.11)",
+            when = VERSION >= 261211,
+            async = true,
+            coroutine = true,
+            func = function( state )
+                state.parent:SetPos( Vector( 300, 0, 1000 ) )
+                local newEyesPos = state.parent:GetAttachment( state.eyes ).Pos
+                state.child:SetParent( state.parent, state.eyes )
+
+                local offset = state.child:GetLocalPos():Length()
+                expect( offset ).to.aboutEqual( Vector( 150, 0, 1000 ):Distance( newEyesPos ), 0.01 )
+                expect( state.child:GetPos():Distance( Vector( 150, 0, 1000 ) ) ).to.aboutEqual( 0, 0.01 )
+
+                WaitForTicks( 10 )
+                state.parent:SetPos( Vector( 400, 0, 1000 ) )
+                expect( state.child:GetPos():Distance( Vector( 250, 0, 1000 ) ) ).to.aboutEqual( 0, 0.01 )
 
                 done()
             end

@@ -579,8 +579,8 @@ physObj:GetMaterial() --> "metal"
 - **Page:** [Entity:GetBonePosition](https://wiki.facepunch.com/gmod/Entity:GetBonePosition), [Entity:GetBoneMatrix](https://wiki.facepunch.com/gmod/Entity:GetBoneMatrix), [Entity:GetAttachment](https://wiki.facepunch.com/gmod/Entity:GetAttachment)
 - **Added:** 2026-12-29
 - **Wiki:** "This function returns the bone position from the last tick", and "You can fix this by using the bone's matrix instead"
-- **Actual:** on `public` and `prerelease` (version 261203), all three keep returning the old position for 0.1 seconds after the entity moves, and the matrix is just as old. From version 261211 (`dev` and `x86-64`), moving the entity updates them immediately.
-- **Proof:** `classes/entity/GetBonePosition.lua`: "Returns the old position for 0.1 seconds after the entity moves (before 2026.12.11)", "Returns the new position in the tick the entity moves (since 2026.12.11)". The same pairs are in `classes/entity/GetBoneMatrix.lua` and `classes/entity/GetAttachment.lua`
+- **Actual:** on `public` and `prerelease` (version 261203), all three keep returning the old position for 0.1 seconds after the entity moves, and the matrix is just as old. The positions are cached when the entity spawns, so this happens even if nothing has read them yet. From version 261211 (`dev` and `x86-64`), they update immediately when the entity moves, rotates, or has its parent moved. Changing the model scale or sequence still takes up to 0.1 seconds on every branch.
+- **Proof:** `classes/entity/GetBonePosition.lua`: "Returns the old position for 0.1 seconds after the entity moves (before 2026.12.11)", "Returns the new position in the tick the entity moves (since 2026.12.11)". The same file has pairs for rotating, for the parent moving and for bones that nothing has read yet, and cases for the model scale and sequence. `classes/entity/GetBoneMatrix.lua` and `classes/entity/GetAttachment.lua` have the pair for moving
 
 ### Entity:ManipulateBonePosition: bones move up to 0.1 seconds later on the server
 - **Page:** [Entity:ManipulateBonePosition](https://wiki.facepunch.com/gmod/Entity:ManipulateBonePosition), [Entity:ManipulateBoneAngles](https://wiki.facepunch.com/gmod/Entity:ManipulateBoneAngles), [Entity:ManipulateBoneScale](https://wiki.facepunch.com/gmod/Entity:ManipulateBoneScale)
@@ -652,6 +652,13 @@ physObj:GetMaterial() --> "metal"
 - **Actual:** a `prop_physics` with `MOVETYPE_VPHYSICS` follows the attachment. It keeps its world position when it's parented, so it doesn't snap to the attachment until `Entity:SetLocalPos( Vector( 0, 0, 0 ) )` is called.
 - **Proof:** `classes/entity/SetParent.lua`: "Follows an attachment without changing the child's move type", "Makes the position relative to an attachment"
 
+### Entity:SetParent: the offset from an attachment is wrong just after the parent moves
+- **Page:** [Entity:SetParent](https://wiki.facepunch.com/gmod/Entity:SetParent)
+- **Added:** 2026-12-29
+- **Wiki:** doesn't mention it
+- **Actual:** on `public` and `prerelease` (version 261203), the child's offset is measured from where the attachment was before the parent moved, because attachment positions are cached for 0.1 seconds. The child stays in place at first, but jumps by the missed distance the next time the parent moves. From version 261211 (`dev` and `x86-64`), the offset is correct.
+- **Proof:** `classes/entity/SetParent.lua`: "Uses the attachment's old position just after the parent moves (before 2026.12.11)", "Uses the attachment's new position just after the parent moves (since 2026.12.11)"
+
 ### Entity:GetParentAttachment: keeps the old value after unparenting
 - **Page:** [Entity:GetParentAttachment](https://wiki.facepunch.com/gmod/Entity:GetParentAttachment)
 - **Added:** 2026-12-29
@@ -693,3 +700,19 @@ physObj:GetMaterial() --> "metal"
 - **Wiki:** "0 if the attachment does not exist and -1 if the model is invalid"
 - **Actual:** an entity without a model returns `0`, and so does one whose model file doesn't exist. `-1` was never seen.
 - **Proof:** `classes/entity/LookupAttachment.lua`: "Returns 0 for an entity without a model". The missing model file was checked by hand
+
+## idk where you'd document this in the wiki
+
+### Bones stay behind for up to 0.1 seconds after an entity moves
+On `public` and `prerelease` (version 261203), the server keeps using an entity's old bone and attachment positions for up to 0.1 seconds after the entity moves. On `dev` and `x86-64` (version 261211), they update as soon as it moves.
+
+```lua
+-- Kleiner spawns at 0 0 0
+kleiner:SetPos( Vector( 500, 0, 0 ) )
+
+local headPos = kleiner:GetBonePosition( kleiner:LookupBone( "ValveBiped.Bip01_Head1" ) )
+print( math.Round( headPos.x ) ) --> -1 on public and prerelease, 499 on dev and x86-64
+```
+
+- **Added:** 2026-12-29
+- **Proof:** the same script on [public](https://glua.dev/?session=ea67afec-de2a-41e8-847b-7ca36422824a), [prerelease](https://glua.dev/?session=1326593a-872f-4f3b-a6ea-aef58392cfe0), [dev](https://glua.dev/?session=448a3569-c933-4afd-a794-cc8825867bd9) and [x86-64](https://glua.dev/?session=75811f7b-fc11-41df-b178-93ac6785a45f), and the "before 2026.12.11" and "since 2026.12.11" cases in `classes/entity/GetBonePosition.lua`

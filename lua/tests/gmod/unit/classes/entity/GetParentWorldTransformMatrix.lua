@@ -3,8 +3,7 @@ return WithEntityTools( {
     groupName = "Entity:GetParentWorldTransformMatrix",
 
     beforeEach = function( state )
-        state.parent = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
-        state.parent:SetPos( Vector( 100, 0, 1000 ) )
+        state.parent = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl", { origin = "100 0 1000" } )
         state.headBone = state.parent:LookupBone( "ValveBiped.Bip01_Head1" )
         state.eyes = state.parent:LookupAttachment( "eyes" )
 

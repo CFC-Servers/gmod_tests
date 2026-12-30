@@ -3,8 +3,7 @@ return WithEntityTools( {
     groupName = "Entity:SetAttachment",
 
     beforeEach = function( state )
-        state.parent = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
-        state.parent:SetPos( Vector( 100, 0, 1000 ) )
+        state.parent = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl", { origin = "100 0 1000" } )
         state.eyes = state.parent:LookupAttachment( "eyes" )
 
         state.child = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
@@ -22,8 +21,7 @@ return WithEntityTools( {
         {
             name = "Parents a sprite, but doesn't set its parent attachment",
             func = function( state )
-                local sprite = state.addEntity( "env_sprite" )
-                sprite:SetPos( Vector( 5, 5, 1000 ) )
+                local sprite = state.addEntity( "env_sprite", nil, { origin = "5 5 1000" } )
                 sprite:SetAttachment( state.parent, state.eyes )
 
                 expect( sprite:GetParent() ).to.equal( state.parent )
@@ -35,8 +33,7 @@ return WithEntityTools( {
         {
             name = "Moves the sprite to the origin of the entity, not to the attachment",
             func = function( state )
-                local sprite = state.addEntity( "env_sprite" )
-                sprite:SetPos( Vector( 5, 5, 1000 ) )
+                local sprite = state.addEntity( "env_sprite", nil, { origin = "5 5 1000" } )
                 sprite:SetAttachment( state.parent, state.eyes )
 
                 expect( sprite:GetPos() ).to.equal( Vector( 100, 0, 1000 ) )
@@ -46,8 +43,7 @@ return WithEntityTools( {
         {
             name = "Unparents the sprite when given NULL",
             func = function( state )
-                local sprite = state.addEntity( "env_sprite" )
-                sprite:SetPos( Vector( 5, 5, 1000 ) )
+                local sprite = state.addEntity( "env_sprite", nil, { origin = "5 5 1000" } )
                 sprite:SetAttachment( state.parent, state.eyes )
 
                 sprite:SetAttachment( NULL, 1 )

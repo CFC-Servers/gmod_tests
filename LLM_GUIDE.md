@@ -109,7 +109,7 @@ These live in `lua/gluatest/extensions/`. Check there before writing your own, a
 - Spawning a bot kills any player standing on its spawn point. `WithDamageTools` moves its bots away, but `WithBotTestTools` doesn't.
 - Bots are pooled and reused, so set any state your case depends on. If you need an exact player count, call `state.kickAllBots()` and then `WaitForEmptyServer()` first.
 - CI runs on `gm_glua_tests`. The local runner defaults to `gm_construct`, where map-gated cases are skipped. Say so when you report results.
-- The server caches bone and attachment positions for 0.1 seconds, and on older builds even moving the entity doesn't refresh them. Use `WaitForTicks( 10 )` before reading them again.
+- The server caches bone and attachment positions for 0.1 seconds, and on older builds even moving the entity doesn't refresh them. Use `WaitForTicks( 10 )` before reading them again. To start an entity somewhere, pass `{ origin = "100 0 1000" }` to `state.addEntity`, which places it before it spawns.
 - New helpers follow the rules in `lua/gluatest/extensions/a_README.md`.
 
 ## Branch differences
