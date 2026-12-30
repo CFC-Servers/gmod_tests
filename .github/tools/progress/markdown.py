@@ -1,5 +1,6 @@
 from collections import Counter
 from html import escape
+from itertools import zip_longest
 from posixpath import dirname
 from urllib.parse import quote
 
@@ -12,9 +13,8 @@ BAR_LENGTH = 10
 ALMOST_DONE_RATIO = 0.5
 SMALL_GROUP_SIZE = 10
 EASY_RATINGS = ("Very Easy", "Easy")
-STARTING_POINTS = 8
-BIGGEST_GAPS = 5
-INTRO = "This file is generated from the test files and the wiki, so edits here are overwritten."
+STARTING_POINTS = 5
+INTRO = "> [!NOTE]\n> This file is generated from the test files and the wiki, so edits here are overwritten."
 DIFFICULTY_ICONS = {
     "Very Easy": "🔵",
     "Easy": "🟢",
@@ -60,14 +60,6 @@ def render_section_table(coverage):
         rows.append(f"| {section} | {tested:,} | {total:,} | {percent(tested, total)} |")
 
     return "\n".join(rows)
-
-
-def join_icons(icons):
-    return " · ".join(f"{icon} {name}" for name, icon in icons.items())
-
-
-def render_key():
-    return f"**Difficulty:** {join_icons(DIFFICULTY_ICONS)}\n\n**Notes:** {join_icons(NOTE_ICONS)}"
 
 
 def name_anchors(groups):
@@ -131,25 +123,34 @@ def find_small_groups(groups, difficulty):
 
 
 def find_biggest_gaps(groups):
-    return sorted(groups, key=lambda group: -group.left)[:BIGGEST_GAPS]
+    return sorted(groups, key=lambda group: -group.left)[:STARTING_POINTS]
+
+
+def render_starting_point(group, difficulty, anchors):
+    details = [render_group_link(group, anchors), f"{group.left:,} left", render_rating(group, difficulty)]
+    return " · ".join(detail for detail in details if detail)
 
 
 def render_starting_points(coverage, difficulty, anchors):
     unfinished = [group for group in coverage.groups if not group.finished]
+    if not unfinished: return []
+
     lists = {
         "🏁 Almost done": find_almost_done(unfinished),
-        "🌱 Small, easy and untouched": find_small_groups(unfinished, difficulty),
+        "🌱 Small and easy": find_small_groups(unfinished, difficulty),
         "🐘 Biggest gaps": find_biggest_gaps(unfinished),
     }
 
-    lines = []
-    for title, groups in lists.items():
-        if not groups: continue
+    columns = [
+        [title, *(render_starting_point(group, difficulty, anchors) for group in groups)]
+        for title, groups in lists.items()
+        if groups
+    ]
 
-        links = [f"{render_group_link(group, anchors)} ({group.left:,} left)" for group in groups]
-        lines.append(f"**{title}:** {' · '.join(links)}")
+    header, *rows = [f"| {' | '.join(cells)} |" for cells in zip_longest(*columns, fillvalue="")]
+    separator = "|" + "---|" * len(columns)
 
-    return ["## Where to start", *lines] if lines else []
+    return ["## Where to start", "\n".join([header, separator, *rows])]
 
 
 def render_test_link(tests):
@@ -213,7 +214,6 @@ def render_markdown(coverage, difficulty):
         INTRO,
         render_section_table(coverage),
         *render_starting_points(coverage, difficulty, anchors),
-        render_key(),
         *(render_section(coverage, section, difficulty, anchors) for section in present),
     ]
 

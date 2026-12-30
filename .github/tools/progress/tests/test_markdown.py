@@ -110,12 +110,22 @@ class MarkdownTests(unittest.TestCase):
             difficulty={"os": "Very Easy", "cookie": "Easy", "gmsave": "Hard", "math": "Very Easy"},
         )
 
-        self.assertIn("**🏁 Almost done:** [Vector](#libraries-vector) (2 left)\n", output)
-        self.assertIn(
-            "**🌱 Small, easy and untouched:** [os](#libraries-os) (4 left) · [cookie](#libraries-cookie) (2 left)\n",
-            output,
-        )
-        self.assertIn("**🐘 Biggest gaps:** [Entity](#libraries-entity) (452 left) · [math]", output)
+        rows = [
+            "| 🏁 Almost done | 🌱 Small and easy | 🐘 Biggest gaps |",
+            "|---|---|---|",
+            "| [Vector](#libraries-vector) · 2 left | [os](#libraries-os) · 4 left · 🔵 Very Easy | [Entity](#libraries-entity) · 452 left |",
+            "|  | [cookie](#libraries-cookie) · 2 left · 🟢 Easy | [math](#libraries-math) · 57 left · 🔵 Very Easy |",
+            "|  |  | [gmsave](#libraries-gmsave) · 5 left · 🔴 Hard |",
+        ]
+
+        self.assertIn("## Where to start\n\n" + "\n".join(rows) + "\n", output)
+
+    def test_starting_point_lists_without_groups_are_left_out(self):
+        output = render(make_group("math", 0, 57))
+        self.assertIn("| 🐘 Biggest gaps |\n|---|\n| [math](#libraries-math) · 57 left |\n", output)
+
+    def test_generated_notice_is_an_alert(self):
+        self.assertIn("\n> [!NOTE]\n> This file is generated", render(make_group("string", 1, 4)))
 
     def test_no_starting_points_when_everything_is_finished(self):
         self.assertNotIn("Where to start", render(make_group("done", 2, 2)))
@@ -149,12 +159,6 @@ class MarkdownTests(unittest.TestCase):
 
     def test_every_note_has_an_icon(self):
         self.assertEqual({note for note, _ in NOTE_TAGS}, set(NOTE_ICONS))
-
-    def test_key_explains_every_icon(self):
-        output = render(make_group("string", 1, 4))
-
-        for name, icon in {**DIFFICULTY_ICONS, **NOTE_ICONS}.items():
-            self.assertIn(f"{icon} {name}", output)
 
     def test_finished_group_shows_a_check_mark_and_no_difficulty(self):
         output = render(make_group("Angle", 18, 18), difficulty={"Angle": "Easy"})
