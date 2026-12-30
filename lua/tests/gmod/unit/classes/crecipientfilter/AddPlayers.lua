@@ -50,8 +50,12 @@ return WithBotTestTools( {
                 local bots = state.addBots( 3 )
                 local tbl = { bots[1], bots[2], "not a player", bots[3] }
 
+                local errors = {}
+                hook.Add( "OnLuaError", "GmodTests", function( err ) table.insert( errors, err ) end )
+
                 local filter = RecipientFilter()
                 filter:AddPlayers( tbl )
+                expect( errors ).to.deepEqual( { "GetTableMember: Invalid type string, expecting entity" } )
                 expect( filter:GetCount() ).to.equal( 2 )
                 expect( filter:GetPlayers() ).to.deepEqual( { bots[1], bots[2] } )
             end
