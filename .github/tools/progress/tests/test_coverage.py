@@ -109,6 +109,14 @@ class BuildCoverageTests(TempDirTestCase):
         self.assertEqual(self.find_tested(coverage), {"Global.collectgarbage", "string.format"})
         self.assertEqual(coverage.unmatched, ())
 
+    def test_functions_list_their_test_files_in_order(self):
+        write_test(self.root, "libraries/string/format/b.lua", "string.format b")
+        write_test(self.root, "libraries/string/format/a.lua", "string.format a")
+        coverage = self.build(make_page("string.format"))
+
+        function = coverage.groups[0].functions[0]
+        self.assertEqual(function.tests, ("libraries/string/format/a.lua", "libraries/string/format/b.lua"))
+
     def test_groups_that_differ_only_by_case_stay_separate(self):
         write_test(self.root, "classes/file/Read.lua", "File:Read")
         write_test(self.root, "classes/entity/Use.lua", "ENTITY:Use")

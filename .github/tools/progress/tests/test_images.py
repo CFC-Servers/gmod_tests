@@ -11,7 +11,7 @@ PERCENT_SIGN_WIDTH = 26
 
 def make_group(name, tested, total, section="Libraries"):
     functions = tuple(
-        Function(f"{name}.f{index}", section, name, (), index < tested) for index in range(total)
+        Function(f"{name}.f{index}", section, name, (), ("f.lua",) * (index < tested)) for index in range(total)
     )
 
     return Group(section, name, functions)

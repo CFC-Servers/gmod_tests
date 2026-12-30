@@ -61,6 +61,13 @@ class MainTests(unittest.TestCase):
 
         self.assertIn("**1 of 1,000**", progress)
         self.assertIn("classes/angle/__add.lua", log)
+        self.assertNotIn("without a difficulty", log)
+
+    def test_logs_groups_without_a_difficulty(self):
+        functions = [make_page(f"newlibrary.f{index}") for index in range(FUNCTION_COUNT)]
+        write_archive(self.archive, functions + make_text_pages(PAGE_COUNT))
+
+        self.assertIn("1 groups without a difficulty: newlibrary", self.run_main())
 
     def test_a_broken_archive_writes_nothing(self):
         self.archive.write_bytes(b"not a zip")

@@ -32,7 +32,7 @@ THEMES = {
         track="#17304f",
         background="#0d1117",
         border="#3d444d",
-        shades=("#21282f", "#173a63", "#215a9c", "#2f7fd6", "#6db3ff"),
+        shades=("rgba(240,246,252,.1)", "#173a63", "#215a9c", "#2f7fd6", "#6db3ff"),
     ),
 }
 

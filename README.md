@@ -29,7 +29,7 @@ Here are some of our primary goals with this project:
 </p>
 
 <details>
-<summary>See every function</summary>
+<summary><h3>🔍 Click to see every single function in Garry’s Mod, tested or not 👀</h3></summary>
 <br>
 
 <picture>

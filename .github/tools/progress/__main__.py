@@ -31,6 +31,12 @@ def parse_arguments(arguments):
     return parser.parse_args(arguments)
 
 
+def print_unrated(coverage, difficulty):
+    unrated = [group.name for group in coverage.groups if not group.finished and group.name not in difficulty]
+    if unrated:
+        print(f"{len(unrated)} groups without a difficulty: {', '.join(unrated)}")
+
+
 def print_summary(coverage):
     done = percent(coverage.tested, coverage.total, 1)
     print(f"{coverage.tested} of {coverage.total} server functions tested ({done})")
@@ -59,6 +65,7 @@ def main(arguments=None):
         (options.output / name).write_text(content, encoding="utf-8")
 
     print_summary(coverage)
+    print_unrated(coverage, difficulty)
 
 
 if __name__ == "__main__":

@@ -28,7 +28,11 @@ class Function:
     section: str
     parent: str
     notes: tuple
-    tested: bool
+    tests: tuple
+
+    @property
+    def tested(self):
+        return bool(self.tests)
 
 
 @dataclass(frozen=True)
@@ -44,6 +48,10 @@ class Group:
     @property
     def total(self):
         return len(self.functions)
+
+    @property
+    def left(self):
+        return self.total - self.tested
 
     @property
     def finished(self):
@@ -133,7 +141,7 @@ def read_full_name(attributes):
     return f"{attributes['parent']}{separator}{attributes['name']}"
 
 
-def parse_function(page, attributes, tested):
+def parse_function(page, attributes, tests):
     parent = attributes["parent"]
 
     return Function(
@@ -141,7 +149,7 @@ def parse_function(page, attributes, tested):
         section=find_section(attributes["type"], parent),
         parent=parent,
         notes=tuple(note for note, tag in NOTE_TAGS if tag in page["markup"]),
-        tested=tested,
+        tests=tests,
     )
 
 
@@ -173,20 +181,20 @@ def map_names_to_addresses(counted):
 
 
 def match_tests(tests_dir, addresses):
-    tested = set()
+    tests = defaultdict(list)
     unmatched = []
 
-    for file in tests_dir.rglob("*.lua"):
+    for file in sorted(tests_dir.rglob("*.lua")):
         path = file.relative_to(tests_dir)
         candidates = (read_group_name(file), find_split_address(path))
         address = next((addresses[name] for name in candidates if name in addresses), None)
 
         if address:
-            tested.add(address)
+            tests[address].append(path.as_posix())
         else:
             unmatched.append(path.as_posix())
 
-    return tested, tuple(sorted(unmatched))
+    return tests, tuple(sorted(unmatched))
 
 
 def build_coverage(pages, tests_dir):
@@ -198,11 +206,11 @@ def build_coverage(pages, tests_dir):
     }
 
     addresses = map_names_to_addresses(counted)
-    tested, unmatched = match_tests(tests_dir, addresses)
+    tests, unmatched = match_tests(tests_dir, addresses)
 
     members = defaultdict(list)
     for address, attributes in counted.items():
-        function = parse_function(pages[address], attributes, address in tested)
+        function = parse_function(pages[address], attributes, tuple(tests.get(address, ())))
         members[function.section, function.parent].append(function)
 
     groups = []
