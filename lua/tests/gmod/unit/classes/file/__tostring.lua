@@ -15,7 +15,6 @@ return WithFileTestTools( {
             func = function( state )
                 local a = state.getTestFile( "__tostring", true )
 
-                --- @diagnostic disable-next-line undefined-field
                 expect( a:__tostring() ).to.equal( "File" )
             end
         }

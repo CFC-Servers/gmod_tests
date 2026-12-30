@@ -17,7 +17,6 @@ local entityPos = Vector( 1000, 400, 1000 )
 --- @param testGroup table The test group to modify
 WithDamageTools = function( testGroup )
     local function setup( state )
-        state.damageEntities = {}
         state.unusedBots = {}
 
         state.recordHooks = function( events )
@@ -42,21 +41,6 @@ WithDamageTools = function( testGroup )
             return damageInfo
         end
 
-        state.addEntity = function( class, model, keyValues )
-            local ent = ents.Create( class )
-            table.insert( state.damageEntities, ent )
-
-            if model then ent:SetModel( model ) end
-            for key, value in pairs( keyValues or {} ) do
-                ent:SetKeyValue( key, value )
-            end
-
-            ent:SetPos( entityPos )
-            ent:Spawn()
-
-            return ent
-        end
-
         state.addUnusedBot = function()
             local bot = MakeTestBot( nil, false )
             table.insert( state.unusedBots, bot )
@@ -75,17 +59,13 @@ WithDamageTools = function( testGroup )
     end
 
     local function teardown( state )
-        if not state.damageEntities then return end
-
-        for _, ent in ipairs( state.damageEntities ) do
-            SafeRemoveEntity( ent )
-        end
-
-        for _, bot in ipairs( state.unusedBots ) do
+        for _, bot in ipairs( state.unusedBots or {} ) do
             state.kickBot( bot )
         end
     end
 
     WrapTestGroup( testGroup, setup, teardown )
+    WithEntityTools( testGroup, { pos = entityPos } )
+
     return WithBotTestTools( testGroup )
 end

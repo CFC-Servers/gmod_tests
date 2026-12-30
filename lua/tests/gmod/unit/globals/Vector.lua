@@ -21,7 +21,7 @@ return {
         {
             name = "Accepts string-number parameters",
             func = function()
-                ---@diagnostic disable-next-line: param-type-mismatch
+                ---@diagnostic disable-next-line: param-type-mismatch -- intentionally the wrong type
                 local vector = Vector( "1", "100.000", "0.1" )
 
                 expect( vector["x"] ).to.equal( 1 )
@@ -33,7 +33,6 @@ return {
         {
             name = "Accepts string parameters",
             func = function()
-                ---@diagnostic disable-next-line: param-type-mismatch
                 local vector = Vector( "1 100.000 0.1" )
 
                 expect( vector["x"] ).to.equal( 1 )
@@ -51,13 +50,13 @@ return {
                 expect( vector["y"] ).to.equal( 0 )
                 expect( vector["z"] ).to.equal( -128 )
 
-                ---@diagnostic disable-next-line: param-type-mismatch
+                ---@diagnostic disable-next-line: param-type-mismatch -- intentionally the wrong type
                 vector = Vector( 128, {}, -128 )
                 expect( vector["x"] ).to.equal( 128 )
                 expect( vector["y"] ).to.equal( 0 )
                 expect( vector["z"] ).to.equal( -128 )
 
-                ---@diagnostic disable-next-line: param-type-mismatch
+                ---@diagnostic disable-next-line: param-type-mismatch -- intentionally the wrong type
                 vector = Vector( 128, "bad_string", -128 )
                 expect( vector["x"] ).to.equal( 128 )
                 expect( vector["y"] ).to.equal( 0 )
@@ -69,13 +68,13 @@ return {
                 expect( vector["y"] ).to.equal( 0 )
                 expect( vector["z"] ).to.equal( -128 )
 
-                ---@diagnostic disable-next-line: param-type-mismatch
+                ---@diagnostic disable-next-line: param-type-mismatch -- intentionally the wrong type
                 vector = Vector( {}, 0, -128 )
                 expect( vector["x"] ).to.equal( 0 )
                 expect( vector["y"] ).to.equal( 0 )
                 expect( vector["z"] ).to.equal( -128 )
 
-                ---@diagnostic disable-next-line: param-type-mismatch
+                ---@diagnostic disable-next-line: param-type-mismatch -- intentionally the wrong type
                 vector = Vector( "bad_string", 0, -128 )
                 expect( vector["x"] ).to.equal( 0 )
                 expect( vector["y"] ).to.equal( 0 )
@@ -87,13 +86,13 @@ return {
                 expect( vector["y"] ).to.equal( 0 )
                 expect( vector["z"] ).to.equal( 0 )
 
-                ---@diagnostic disable-next-line: param-type-mismatch
+                ---@diagnostic disable-next-line: param-type-mismatch -- intentionally the wrong type
                 vector = Vector( 128, 0, {} )
                 expect( vector["x"] ).to.equal( 128 )
                 expect( vector["y"] ).to.equal( 0 )
                 expect( vector["z"] ).to.equal( 0 )
 
-                ---@diagnostic disable-next-line: param-type-mismatch
+                ---@diagnostic disable-next-line: param-type-mismatch -- intentionally the wrong type
                 vector = Vector( 128, 0, "bad_string" )
                 expect( vector["x"] ).to.equal( 128 )
                 expect( vector["y"] ).to.equal( 0 )
@@ -104,7 +103,6 @@ return {
         {
             name = "Returns Vector( 0, 0, 0 ) if the string is invalid",
             func = function()
-                ---@diagnostic disable-next-line: param-type-mismatch
                 local vector = Vector( "bad_string" )
 
                 expect( vector["x"] ).to.equal( 0 )
@@ -159,7 +157,6 @@ return {
         {
             name = "Copies vector",
             func = function()
-                ---@diagnostic disable-next-line: param-type-mismatch
                 local vector = Vector( Vector( -128, 0, 128 ) )
 
                 expect( vector["x"] ).to.equal( -128 )

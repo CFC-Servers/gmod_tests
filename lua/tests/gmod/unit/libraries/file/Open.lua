@@ -40,6 +40,9 @@ return WithFileTestTools( {
                 local path = state.dir .. "/hello.txt"
                 file.Write( path, "Hello World" )
 
+                local errors = {}
+                hook.Add( "OnLuaError", "GmodTests", function( err ) table.insert( errors, err ) end )
+
                 local unknown = file.Open( path, "zz", "DATA" )
                 expect( unknown ).to.beNil()
 
@@ -51,6 +54,13 @@ return WithFileTestTools( {
 
                 local readPlus = file.Open( path, "r+", "DATA" )
                 expect( readPlus ).to.beNil()
+
+                expect( errors ).to.deepEqual( {
+                    "file.Open: Invalid file open mode 'zz'!",
+                    "file.Open: Invalid file open mode ''!",
+                    "file.Open: Invalid file open mode 'rw'!",
+                    "file.Open: Invalid file open mode 'r+'!"
+                } )
 
                 local contents = file.Read( path, "DATA" )
                 expect( contents ).to.equal( "Hello World" )

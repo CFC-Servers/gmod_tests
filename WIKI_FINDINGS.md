@@ -572,3 +572,147 @@ physObj:GetMaterial() --> "metal"
 - **Wiki:** "Whether the entity actually took the damage."
 - **Actual:** it's `false` when a player is hurt without an attacker, even though they lose health. It's `true` for props that can't break.
 - **Proof:** `hooks/gm/PostEntityTakeDamage.lua`: "Says no damage was taken when a player is hurt without an attacker", "Says damage was taken by props that can't break"
+
+## Entity bones and parenting
+
+### Entity:GetBonePosition, Entity:GetBoneMatrix, Entity:GetAttachment: positions are cached for 0.1 seconds on the server
+- **Page:** [Entity:GetBonePosition](https://wiki.facepunch.com/gmod/Entity:GetBonePosition), [Entity:GetBoneMatrix](https://wiki.facepunch.com/gmod/Entity:GetBoneMatrix), [Entity:GetAttachment](https://wiki.facepunch.com/gmod/Entity:GetAttachment)
+- **Added:** 2026-12-29
+- **Wiki:** "This function returns the bone position from the last tick", and "You can fix this by using the bone's matrix instead"
+- **Actual:** on `public` and `prerelease` (version 261203), all three keep returning the old position for 0.1 seconds after the entity moves, and the matrix is just as old. The positions are cached when the entity spawns, so this happens even if nothing has read them yet. From version 261211 (`dev` and `x86-64`), they update immediately when the entity moves, rotates, or has its parent moved. Changing the model scale or sequence still takes up to 0.1 seconds on every branch.
+- **Proof:** `classes/entity/GetBonePosition.lua`: "Returns the old position for 0.1 seconds after the entity moves (before 2026.12.11)", "Returns the new position in the tick the entity moves (since 2026.12.11)". The same file has pairs for rotating, for the parent moving and for bones that nothing has read yet, and cases for the model scale and sequence. `classes/entity/GetBoneMatrix.lua` and `classes/entity/GetAttachment.lua` have the pair for moving
+
+### Entity:ManipulateBonePosition: bones move up to 0.1 seconds later on the server
+- **Page:** [Entity:ManipulateBonePosition](https://wiki.facepunch.com/gmod/Entity:ManipulateBonePosition), [Entity:ManipulateBoneAngles](https://wiki.facepunch.com/gmod/Entity:ManipulateBoneAngles), [Entity:ManipulateBoneScale](https://wiki.facepunch.com/gmod/Entity:ManipulateBoneScale)
+- **Added:** 2026-12-29
+- **Wiki:** doesn't mention a delay
+- **Actual:** `Entity:GetBonePosition`, `Entity:GetBoneMatrix` and `Entity:GetAttachment` keep returning the original position until the cached bones are 0.1 seconds old. This happens on every branch.
+- **Proof:** `classes/entity/ManipulateBonePosition.lua`: "Does not move the bone until its position is recalculated 0.1 seconds later", `classes/entity/ManipulateBoneAngles.lua`: "Does not rotate the bone until its position is recalculated 0.1 seconds later", `classes/entity/ManipulateBoneScale.lua`: "Does not scale the bone until its position is recalculated 0.1 seconds later"
+
+### Entity:ManipulateBonePosition, Entity:ManipulateBoneScale: long vectors are shortened
+- **Page:** [Entity:ManipulateBonePosition](https://wiki.facepunch.com/gmod/Entity:ManipulateBonePosition), [Entity:ManipulateBoneScale](https://wiki.facepunch.com/gmod/Entity:ManipulateBoneScale)
+- **Added:** 2026-12-29
+- **Wiki:** doesn't mention a limit
+- **Actual:** positions are shortened to a length of 128, and scales to a length of 512. The whole vector is scaled down, so `Vector( 10, 0, -300 )` also loses most of its `x`.
+- **Proof:** `classes/entity/ManipulateBonePosition.lua`: "Shortens offsets to a length of 128", `classes/entity/ManipulateBoneScale.lua`: "Shortens scales to a length of 512"
+
+### Entity:BoneLength: returns 0 for bones attached to the root bone
+- **Page:** [Entity:BoneLength](https://wiki.facepunch.com/gmod/Entity:BoneLength)
+- **Added:** 2026-12-29
+- **Wiki:** "Returns the length between given bone's position and the position of given bone's parent."
+- **Actual:** it returns 0 for every bone whose parent is bone 0. On Kleiner's player model, the first spine bone is 4.48 units from the pelvis but has a length of 0. The page's example prints 0 for this reason.
+- **Proof:** `classes/entity/BoneLength.lua`: "Returns 0 for bones attached to the root bone, even though they are apart"
+
+### Entity:GetBoneSurfaceProp: a missing bone returns the number 0
+- **Page:** [Entity:GetBoneSurfaceProp](https://wiki.facepunch.com/gmod/Entity:GetBoneSurfaceProp)
+- **Added:** 2026-12-29
+- **Wiki:** "or an empty string on failure"
+- **Actual:** a bone that doesn't exist returns the number `0`. Only an entity without a model returns an empty string.
+- **Proof:** `classes/entity/GetBoneSurfaceProp.lua`: "Returns the number 0 for a bone that doesn't exist", "Returns an empty string for an entity without a model"
+
+### Entity:TranslatePhysBoneToBone: returns -1 for ordinary props
+- **Page:** [Entity:TranslatePhysBoneToBone](https://wiki.facepunch.com/gmod/Entity:TranslatePhysBoneToBone)
+- **Added:** 2026-12-29
+- **Wiki:** "The boneID of the bone the PhysObj is attached to."
+- **Actual:** physics object 0 of an ordinary prop, like an oil drum, returns `-1`, even though `Entity:TranslateBoneToPhysBone( 0 )` returns `0`. `models/headcrabclassic.mdl` returns the bone, even though it also has one physics object. The first number past the last physics object returns `0`, which looks like a real bone.
+- **Proof:** `classes/entity/TranslatePhysBoneToBone.lua`: "Returns -1 for a prop with one physics object", "Returns the bone for a character model with one physics object", "Returns 0 for the first physics object past the end"
+
+### Entity:GetManipulateBonePosition and the other getters: arguments aren't checked at first
+- **Page:** [Entity:GetManipulateBonePosition](https://wiki.facepunch.com/gmod/Entity:GetManipulateBonePosition), [Entity:GetManipulateBoneAngles](https://wiki.facepunch.com/gmod/Entity:GetManipulateBoneAngles), [Entity:GetManipulateBoneScale](https://wiki.facepunch.com/gmod/Entity:GetManipulateBoneScale), [Entity:GetManipulateBoneJiggle](https://wiki.facepunch.com/gmod/Entity:GetManipulateBoneJiggle)
+- **Added:** 2026-12-29
+- **Wiki:** doesn't mention it
+- **Actual:** a missing or `nil` bone, such as a failed `Entity:LookupBone`, returns the default value until any bone on the entity is manipulated. After that, the same call errors.
+- **Proof:** `classes/entity/GetManipulateBonePosition.lua`: "Ignores a missing argument until a bone is manipulated", "Errors when given no argument after a bone is manipulated". The other three files have the same cases
+
+### Entity:CreateBoneFollowers: unknown bone names still add an entry
+- **Page:** [Entity:CreateBoneFollowers](https://wiki.facepunch.com/gmod/Entity:CreateBoneFollowers)
+- **Added:** 2026-12-29
+- **Wiki:** "If set, a whitelist of bone names to create bone followers for."
+- **Actual:** a name the model doesn't have adds an entry with a bone of `-1` and a `NULL` follower to `Entity:GetBoneFollowers`. An empty table creates every follower, the same as no table.
+- **Proof:** `classes/entity/CreateBoneFollowers.lua`: "Adds an entry with a NULL follower for a bone name that doesn't exist", "Creates every follower when the list is empty"
+
+### Entity:GetBoneFollowers: has no page
+- **Page:** [Entity:GetBoneFollowers](https://wiki.facepunch.com/gmod/Entity:GetBoneFollowers)
+- **Added:** 2026-12-29
+- **Wiki:** the page doesn't exist
+- **Actual:** it returns a list of tables with a `follower` entity and a `bone` number. The list is empty before `Entity:CreateBoneFollowers` is called. Entities that aren't scripted, like `prop_dynamic`, return nothing.
+- **Proof:** `classes/entity/GetBoneFollowers.lua`: "Returns the entity and bone of each follower", "Returns an empty table before any are created", "Returns nil for an entity that isn't scripted"
+
+### Entity:SetParent: not every child is hidden from line traces
+- **Page:** [Entity:SetParent](https://wiki.facepunch.com/gmod/Entity:SetParent)
+- **Added:** 2026-12-29
+- **Wiki:** "This will make the child entity non solid, nothing can interact with them, including traces (but util.TraceHull will work)."
+- **Actual:** this depends on the entity. `util.TraceLine` stops hitting a parented `npc_kleiner`, as the page says, but it still hits a parented `prop_physics`. `Entity:IsSolid` still returns `true` for the prop.
+- **Proof:** `classes/entity/SetParent.lua`: "Leaves a prop solid to traces", "Hides npc_kleiner from line traces, but not from hull traces"
+
+### Entity:SetParent: attachments work without MOVETYPE_NONE
+- **Page:** [Entity:SetParent](https://wiki.facepunch.com/gmod/Entity:SetParent)
+- **Added:** 2026-12-29
+- **Wiki:** "You must call Entity:SetMoveType( MOVETYPE_NONE ) on the child for this argument to have any effect!"
+- **Actual:** a `prop_physics` with `MOVETYPE_VPHYSICS` follows the attachment. It keeps its world position when it's parented, so it doesn't snap to the attachment until `Entity:SetLocalPos( Vector( 0, 0, 0 ) )` is called.
+- **Proof:** `classes/entity/SetParent.lua`: "Follows an attachment without changing the child's move type", "Makes the position relative to an attachment"
+
+### Entity:SetParent: the offset from an attachment is wrong just after the parent moves
+- **Page:** [Entity:SetParent](https://wiki.facepunch.com/gmod/Entity:SetParent)
+- **Added:** 2026-12-29
+- **Wiki:** doesn't mention it
+- **Actual:** on `public` and `prerelease` (version 261203), the child's offset is measured from where the attachment was before the parent moved, because attachment positions are cached for 0.1 seconds. The child stays in place at first, but jumps by the missed distance the next time the parent moves. From version 261211 (`dev` and `x86-64`), the offset is correct.
+- **Proof:** `classes/entity/SetParent.lua`: "Uses the attachment's old position just after the parent moves (before 2026.12.11)", "Uses the attachment's new position just after the parent moves (since 2026.12.11)"
+
+### Entity:GetParentAttachment: keeps the old value after unparenting
+- **Page:** [Entity:GetParentAttachment](https://wiki.facepunch.com/gmod/Entity:GetParentAttachment)
+- **Added:** 2026-12-29
+- **Wiki:** "Returns 0 if the entity is not parented to an attachment/bone or if it isn't parented at all."
+- **Actual:** it keeps returning the last attachment after `Entity:SetParent( nil )`. The next `Entity:SetParent` without an attachment uses it again.
+- **Proof:** `classes/entity/GetParentAttachment.lua`: "Keeps returning the old attachment after the parent is cleared", "Uses the old attachment again when SetParent isn't given one"
+
+### Entity:FollowBone: moves the entity
+- **Page:** [Entity:FollowBone](https://wiki.facepunch.com/gmod/Entity:FollowBone)
+- **Added:** 2026-12-29
+- **Wiki:** doesn't mention it
+- **Actual:** the entity's offset is measured from the attachment with the same number as the bone, and then applied to the bone. It doesn't keep its world position or snap to the bone. A prop at `150 0 1000` jumped to about `109 49 1120`. Set the local position and angles afterwards to place it.
+- **Proof:** `classes/entity/FollowBone.lua`: "Moves the entity, unlike SetParent", "Moves the entity because its offset is from the attachment with the same number", "Makes the position and angles relative to the bone"
+
+### Entity:SetMoveParent: can't be cleared with nil or NULL
+- **Page:** [Entity:SetMoveParent](https://wiki.facepunch.com/gmod/Entity:SetMoveParent)
+- **Added:** 2026-12-29
+- **Wiki:** doesn't mention how to clear it, or that `Entity:GetPos` is out of date afterwards
+- **Actual:** both `nil` and `NULL` error. `Entity:SetParent( nil )` clears it. After it's set, `Entity:GetPos` returns the old position until the parent moves or `Entity:SetLocalPos` is called on the child.
+- **Proof:** `classes/entity/SetMoveParent.lua`: "Errors when given nil", "Errors when given NULL", "Is cleared by SetParent( nil )", "Does not update GetPos right away", "Updates GetPos when the child's local position is set"
+
+### Entity:GetParentPhysNum: always returns nil on the server
+- **Page:** [Entity:GetParentPhysNum](https://wiki.facepunch.com/gmod/Entity:GetParentPhysNum)
+- **Added:** 2026-12-29
+- **Wiki:** "The physics object id, or nil if the entity has no parent"
+- **Actual:** it also returns nothing on the server when the entity has a parent, even after `Entity:SetParentPhysNum`.
+- **Proof:** `classes/entity/GetParentPhysNum.lua`: "Returns nil on the server for an entity with a parent", `classes/entity/SetParentPhysNum.lua`: "Does nothing on the server"
+
+### Entity:SetBoneController, Entity:GetBoneController: work on some Half-Life 2 models
+- **Page:** [Entity:SetBoneController](https://wiki.facepunch.com/gmod/Entity:SetBoneController), [Entity:GetBoneController](https://wiki.facepunch.com/gmod/Entity:GetBoneController)
+- **Added:** 2026-12-29
+- **Wiki:** "only works for Half Life 1: Source models supporting it"
+- **Actual:** they also work on `models/manhack.mdl` and `models/barnacle.mdl`. `-45` reads back as `315` on the manhack, but as `-45` on the barnacle.
+- **Proof:** `classes/entity/SetBoneController.lua`: "Sets the value for a Half-Life 2 model with bone controllers", "Wraps negative values for a controller that turns all the way around", "Keeps negative values for a controller with a limited range", `classes/entity/GetBoneController.lua`: "Only returns the value of the given controller"
+
+### Entity:LookupAttachment: returns 0 without a model
+- **Page:** [Entity:LookupAttachment](https://wiki.facepunch.com/gmod/Entity:LookupAttachment)
+- **Added:** 2026-12-29
+- **Wiki:** "0 if the attachment does not exist and -1 if the model is invalid"
+- **Actual:** an entity without a model returns `0`, and so does one whose model file doesn't exist. `-1` was never seen.
+- **Proof:** `classes/entity/LookupAttachment.lua`: "Returns 0 for an entity without a model". The missing model file was checked by hand
+
+## idk where you'd document this in the wiki
+
+### Bones stay behind for up to 0.1 seconds after an entity moves
+On `public` and `prerelease` (version 261203), the server keeps using an entity's old bone and attachment positions for up to 0.1 seconds after the entity moves. On `dev` and `x86-64` (version 261211), they update as soon as it moves.
+
+```lua
+-- Kleiner spawns at 0 0 0
+kleiner:SetPos( Vector( 500, 0, 0 ) )
+
+local headPos = kleiner:GetBonePosition( kleiner:LookupBone( "ValveBiped.Bip01_Head1" ) )
+print( math.Round( headPos.x ) ) --> -1 on public and prerelease, 499 on dev and x86-64
+```
+
+- **Added:** 2026-12-29
+- **Proof:** the same script on [public](https://glua.dev/?session=ea67afec-de2a-41e8-847b-7ca36422824a), [prerelease](https://glua.dev/?session=1326593a-872f-4f3b-a6ea-aef58392cfe0), [dev](https://glua.dev/?session=448a3569-c933-4afd-a794-cc8825867bd9) and [x86-64](https://glua.dev/?session=75811f7b-fc11-41df-b178-93ac6785a45f), and the "before 2026.12.11" and "since 2026.12.11" cases in `classes/entity/GetBonePosition.lua`

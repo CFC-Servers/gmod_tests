@@ -1,7 +1,16 @@
 {
   "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
-  "runtime.version": "Lua 5.1`",
+  "runtime.version": "LuaJIT",
   "hint.enable": false,
+  "diagnostics.disable": [
+    "deprecated",
+    "discard-returns",
+    "missing-parameter",
+    "param-type-mismatch"
+  ],
+  "diagnostics.severity": {
+    "undefined-global": "Error"
+  },
   "runtime.special": {
     "include": "require"
   },

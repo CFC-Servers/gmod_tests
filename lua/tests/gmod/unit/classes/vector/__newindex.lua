@@ -16,6 +16,7 @@ return {
             func = function()
                 local a = Vector( 1, 2, 3 )
 
+                ---@diagnostic disable-next-line: inject-field -- intentionally invalid field
                 a.test = 123
                 expect( a.test ).to.beNil()
             end

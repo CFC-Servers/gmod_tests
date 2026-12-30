@@ -22,6 +22,7 @@ return {
         {
             name = "Always returns the valid GAMEMODE table",
             func = function()
+            	---@diagnostic disable-next-line: assign-type-mismatch -- intentionally cleared
             	GAMEMODE = nil
 
                 local gm = gmod.GetGamemode()

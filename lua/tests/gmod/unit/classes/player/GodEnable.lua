@@ -41,8 +41,8 @@ return WithDamageTools( {
         {
             name = "Stops damage that is already being dealt when called in EntityTakeDamage",
             func = function( state )
-                hook.Add( "EntityTakeDamage", "GmodTests", function( target )
-                    target:GodEnable()
+                hook.Add( "EntityTakeDamage", "GmodTests", function()
+                    state.victim:GodEnable()
                 end )
 
                 state.victim:TakeDamage( 10 )
