@@ -14,7 +14,7 @@ ALMOST_DONE_RATIO = 0.5
 SMALL_GROUP_SIZE = 10
 EASY_RATINGS = ("Very Easy", "Easy")
 STARTING_POINTS = 5
-INTRO = "> [!NOTE]\n> This file is generated from the test files and the wiki, so edits here are overwritten."
+INTRO = "> [!IMPORTANT]\n> This file is generated from the test files and the wiki, so edits here are overwritten."
 DIFFICULTY_ICONS = {
     "Very Easy": "🔵",
     "Easy": "🟢",

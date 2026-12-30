@@ -125,7 +125,7 @@ class MarkdownTests(unittest.TestCase):
         self.assertIn("| 🐘 Biggest gaps |\n|---|\n| [math](#libraries-math) · 57 left |\n", output)
 
     def test_generated_notice_is_an_alert(self):
-        self.assertIn("\n> [!NOTE]\n> This file is generated", render(make_group("string", 1, 4)))
+        self.assertIn("\n> [!IMPORTANT]\n> This file is generated", render(make_group("string", 1, 4)))
 
     def test_no_starting_points_when_everything_is_finished(self):
         self.assertNotIn("Where to start", render(make_group("done", 2, 2)))
