@@ -11,7 +11,42 @@ Here are some of our primary goals with this project:
 - Help contributors in the [official Garry's Mod repo](https://github.com/Facepunch/garrysmod) increase confidence in their PRs
 - Improve the Wiki with knowledge gained from writing tests
 
-You can keep an eye on our progress _(or find somewhere to jump in and contribute!)_ in our [Issues Tab](https://github.com/CFC-Servers/gmod_tests/issues)
+## Progress
+
+<p>
+  <a href="https://github.com/CFC-Servers/gmod_tests/blob/progress/PROGRESS.md">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CFC-Servers/gmod_tests/progress/total-dark.svg">
+      <img src="https://raw.githubusercontent.com/CFC-Servers/gmod_tests/progress/total-light.svg" alt="Share of server functions that are tested, overall and by section">
+    </picture>
+  </a>
+  <a href="https://github.com/CFC-Servers/gmod_tests/blob/progress/PROGRESS.md">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CFC-Servers/gmod_tests/progress/groups-grid-dark.svg">
+      <img src="https://raw.githubusercontent.com/CFC-Servers/gmod_tests/progress/groups-grid-light.svg" alt="Completion of each library, class and hook group">
+    </picture>
+  </a>
+</p>
+
+<details>
+<summary>See every function</summary>
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CFC-Servers/gmod_tests/progress/mosaic-dark.svg">
+  <img src="https://raw.githubusercontent.com/CFC-Servers/gmod_tests/progress/mosaic-light.svg" alt="One square per server function, filled when it is tested">
+</picture>
+
+<br><br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CFC-Servers/gmod_tests/progress/groups-dark.svg">
+  <img src="https://raw.githubusercontent.com/CFC-Servers/gmod_tests/progress/groups-light.svg" alt="Finished and in-progress groups">
+</picture>
+
+</details>
+
+Looking for somewhere to jump in and contribute? The [progress file](https://github.com/CFC-Servers/gmod_tests/blob/progress/PROGRESS.md) lists every server function and whether it has tests yet.
 
 **Special Note:**
 - This project automatically runs the test suite on every change to any gmod branch. It also reports any failures to our [Dev Discord](https://discord.gg/5JUqZjzmYJ).

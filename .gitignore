@@ -4,3 +4,5 @@ gluatest-run.log
 docs/
 
 SOURCE_REFERENCE.md
+
+__pycache__/

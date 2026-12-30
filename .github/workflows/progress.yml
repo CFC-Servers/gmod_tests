@@ -1,0 +1,80 @@
+name: Progress
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths:
+      - .github/tools/progress/**
+      - .github/workflows/progress.yml
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: progress-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Progress Files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: .github/tools
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: python -m unittest discover -s .github/tools/progress/tests -t .github/tools
+
+      - name: Generate progress files
+        run: python -m progress --tests lua/tests/gmod/unit --output progress
+
+      - name: Upload progress files
+        uses: actions/upload-artifact@v7
+        with:
+          name: progress
+          path: progress
+          if-no-files-found: error
+
+  publish:
+    name: Publish Progress Branch
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download progress files
+        uses: actions/download-artifact@v8
+        with:
+          name: progress
+          path: progress
+
+      - name: Replace the progress branch
+        working-directory: progress
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --initial-branch=progress
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit --message "Update progress"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" progress

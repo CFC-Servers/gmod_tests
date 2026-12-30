@@ -1,0 +1,23 @@
+{
+    "CEffectData": "Easy",
+    "CLuaLocomotion": "Medium",
+    "CMoveData": "Hard",
+    "CNavArea": "Hard",
+    "CNavLadder": "Hard",
+    "CSoundPatch": "Easy",
+    "Entity": "Hard",
+    "IMaterial": "Very Easy",
+    "ITexture": "Easy",
+    "NextBot": "Hard",
+    "NPC": "Hard",
+    "PathFollower": "Hard",
+    "PhysCollide": "Hard",
+    "PhysObj": "Hard",
+    "Player": "Hard",
+    "Schedule": "Hard",
+    "SurfaceInfo": "Easy",
+    "Task": "Hard",
+    "Vehicle": "Medium",
+    "VMatrix": "Easy",
+    "Weapon": "Medium"
+}
