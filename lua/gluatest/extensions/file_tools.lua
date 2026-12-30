@@ -49,7 +49,7 @@ local function makeTestDir()
 end
 
 local function getNewFileState()
-    --- @class GmodTests_FileState
+    --- @class GmodTests_FileState: GLuaTest_TestState
     --- @field dir string An empty directory for this test case, relative to DATA
     local fileState = { dir = makeTestDir() }
 

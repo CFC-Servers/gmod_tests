@@ -37,7 +37,7 @@ end
 --- Makes a new state table for the bot tools
 --- @param config TestBotConfig The configuration for the test bot
 local function getNewBotState( config )
-    --- @class GmodTests_BotState
+    --- @class GmodTests_BotState: GLuaTest_TestState
     local botState = {}
 
     --- @type Player[] The bots that were created/reserved for this test
