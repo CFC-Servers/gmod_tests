@@ -1,6 +1,11 @@
 --- @type GLuaTest_TestGroup
-return WithBoneTools( {
+return WithEntityTools( {
     groupName = "Entity:GetAttachments",
+
+    beforeEach = function( state )
+        state.kleiner = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.oilDrum = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+    end,
 
     cases = {
         {
@@ -14,7 +19,7 @@ return WithBoneTools( {
         {
             name = "Returns the ID and name of each attachment, counting from 1",
             func = function( state )
-                local attachments = state.ent:GetAttachments()
+                local attachments = state.kleiner:GetAttachments()
 
                 expect( attachments[1] ).to.deepEqual( { id = 1, name = "eyes" } )
                 expect( attachments[2] ).to.deepEqual( { id = 2, name = "lefteye" } )
@@ -24,14 +29,15 @@ return WithBoneTools( {
         {
             name = "Returns an empty table for a model without attachments",
             func = function( state )
-                expect( state.prop:GetAttachments() ).to.deepEqual( {} )
+                expect( state.oilDrum:GetAttachments() ).to.deepEqual( {} )
             end
         },
 
         {
             name = "Returns an empty table for an entity without a model",
             func = function( state )
-                expect( state.modelless:GetAttachments() ).to.deepEqual( {} )
+                local modelless = state.addEntity( "info_target" )
+                expect( modelless:GetAttachments() ).to.deepEqual( {} )
             end
         }
     }

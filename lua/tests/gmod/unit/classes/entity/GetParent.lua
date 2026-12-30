@@ -1,6 +1,11 @@
 --- @type GLuaTest_TestGroup
-return WithParentTools( {
+return WithEntityTools( {
     groupName = "Entity:GetParent",
+
+    beforeEach = function( state )
+        state.parent = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.child = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+    end,
 
     cases = {
         {
@@ -21,16 +26,12 @@ return WithParentTools( {
         {
             name = "Returns the direct parent only",
             func = function( state )
-                state.grandchild = MakeTestEntity( nil, nil, true, true )
+                local grandchild = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
                 state.child:SetParent( state.parent )
-                state.grandchild:SetParent( state.child )
+                grandchild:SetParent( state.child )
 
                 expect( state.child:GetParent() ).to.equal( state.parent )
-                expect( state.grandchild:GetParent() ).to.equal( state.child )
-            end,
-
-            cleanup = function( state )
-                SafeRemoveEntity( state.grandchild )
+                expect( grandchild:GetParent() ).to.equal( state.child )
             end
         },
 

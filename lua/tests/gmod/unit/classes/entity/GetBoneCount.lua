@@ -1,6 +1,11 @@
 --- @type GLuaTest_TestGroup
-return WithBoneTools( {
+return WithEntityTools( {
     groupName = "Entity:GetBoneCount",
+
+    beforeEach = function( state )
+        state.kleiner = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.oilDrum = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+    end,
 
     cases = {
         {
@@ -14,15 +19,16 @@ return WithBoneTools( {
         {
             name = "Returns how many bones the model has",
             func = function( state )
-                expect( state.ent:GetBoneCount() ).to.equal( 69 )
-                expect( state.prop:GetBoneCount() ).to.equal( 1 )
+                expect( state.kleiner:GetBoneCount() ).to.equal( 69 )
+                expect( state.oilDrum:GetBoneCount() ).to.equal( 1 )
             end
         },
 
         {
             name = "Returns 0 for an entity without a model",
             func = function( state )
-                expect( state.modelless:GetBoneCount() ).to.equal( 0 )
+                local modelless = state.addEntity( "info_target" )
+                expect( modelless:GetBoneCount() ).to.equal( 0 )
             end
         },
 
@@ -36,8 +42,8 @@ return WithBoneTools( {
         {
             name = "Counts the new model's bones in the tick the model changes",
             func = function( state )
-                state.ent:SetModel( "models/props_c17/oildrum001.mdl" )
-                expect( state.ent:GetBoneCount() ).to.equal( 1 )
+                state.kleiner:SetModel( "models/props_c17/oildrum001.mdl" )
+                expect( state.kleiner:GetBoneCount() ).to.equal( 1 )
             end
         }
     }

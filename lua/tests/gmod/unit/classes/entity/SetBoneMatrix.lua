@@ -1,6 +1,11 @@
 --- @type GLuaTest_TestGroup
-return WithBoneTools( {
+return WithEntityTools( {
     groupName = "Entity:SetBoneMatrix",
+
+    beforeEach = function( state )
+        state.kleiner = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.headBone = state.kleiner:LookupBone( "ValveBiped.Bip01_Head1" )
+    end,
 
     cases = {
         {
@@ -16,17 +21,17 @@ return WithBoneTools( {
             async = true,
             coroutine = true,
             func = function( state )
-                local before = state.ent:GetBonePosition( state.headBone )
+                local before = state.kleiner:GetBonePosition( state.headBone )
 
                 local matrix = Matrix()
                 matrix:SetTranslation( Vector( 1, 2, 3 ) )
-                state.ent:SetBoneMatrix( state.headBone, matrix )
+                state.kleiner:SetBoneMatrix( state.headBone, matrix )
 
-                local sameTick = state.ent:GetBonePosition( state.headBone )
+                local sameTick = state.kleiner:GetBonePosition( state.headBone )
                 expect( sameTick ).to.equal( before )
 
                 WaitForTicks( 10 )
-                local recalculated = state.ent:GetBonePosition( state.headBone )
+                local recalculated = state.kleiner:GetBonePosition( state.headBone )
                 expect( recalculated:Distance( before ) ).to.aboutEqual( 0, 0.01 )
 
                 done()

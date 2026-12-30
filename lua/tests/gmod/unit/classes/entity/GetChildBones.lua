@@ -1,6 +1,11 @@
 --- @type GLuaTest_TestGroup
-return WithBoneTools( {
+return WithEntityTools( {
     groupName = "Entity:GetChildBones",
+
+    beforeEach = function( state )
+        state.kleiner = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.oilDrum = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+    end,
 
     cases = {
         {
@@ -14,39 +19,39 @@ return WithBoneTools( {
         {
             name = "Returns the bones that are directly attached to a bone",
             func = function( state )
-                local ent = state.ent
+                local kleiner = state.kleiner
                 local expected = {
-                    ent:LookupBone( "ValveBiped.Bip01_Spine" ),
-                    ent:LookupBone( "ValveBiped.Bip01_R_Thigh" ),
-                    ent:LookupBone( "ValveBiped.Bip01_L_Thigh" )
+                    kleiner:LookupBone( "ValveBiped.Bip01_Spine" ),
+                    kleiner:LookupBone( "ValveBiped.Bip01_R_Thigh" ),
+                    kleiner:LookupBone( "ValveBiped.Bip01_L_Thigh" )
                 }
 
-                expect( ent:GetChildBones( 0 ) ).to.deepEqual( expected )
+                expect( kleiner:GetChildBones( 0 ) ).to.deepEqual( expected )
             end
         },
 
         {
             name = "Returns an empty table for a bone without children",
             func = function( state )
-                expect( state.prop:GetChildBones( 0 ) ).to.deepEqual( {} )
+                expect( state.oilDrum:GetChildBones( 0 ) ).to.deepEqual( {} )
             end
         },
 
         {
             name = "Returns the root bone for -1",
             func = function( state )
-                expect( state.ent:GetChildBones( -1 ) ).to.deepEqual( { 0 } )
+                expect( state.kleiner:GetChildBones( -1 ) ).to.deepEqual( { 0 } )
             end
         },
 
         {
             name = "Returns an empty table for the first bone past the end, and nil after that",
             func = function( state )
-                local boneCount = state.ent:GetBoneCount()
+                local boneCount = state.kleiner:GetBoneCount()
 
-                expect( state.ent:GetChildBones( boneCount ) ).to.deepEqual( {} )
+                expect( state.kleiner:GetChildBones( boneCount ) ).to.deepEqual( {} )
 
-                local pastEnd = state.ent:GetChildBones( boneCount + 1 )
+                local pastEnd = state.kleiner:GetChildBones( boneCount + 1 )
                 expect( pastEnd ).to.beNil()
             end
         },
@@ -54,7 +59,8 @@ return WithBoneTools( {
         {
             name = "Returns nil for an entity without a model",
             func = function( state )
-                local children = state.modelless:GetChildBones( 0 )
+                local modelless = state.addEntity( "info_target" )
+                local children = modelless:GetChildBones( 0 )
                 expect( children ).to.beNil()
             end
         },
@@ -63,7 +69,7 @@ return WithBoneTools( {
             name = "Errors when given no argument",
             func = function( state )
                 local subject = function()
-                    state.ent:GetChildBones()
+                    state.kleiner:GetChildBones()
                 end
 
                 expect( subject ).to.errWith( "attempt to compare number with nil" )

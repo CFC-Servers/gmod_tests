@@ -1,6 +1,13 @@
 --- @type GLuaTest_TestGroup
-return WithParentTools( {
+return WithEntityTools( {
     groupName = "Entity:GetParentAttachment",
+
+    beforeEach = function( state )
+        state.parent = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.headBone = state.parent:LookupBone( "ValveBiped.Bip01_Head1" )
+
+        state.child = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+    end,
 
     cases = {
         {

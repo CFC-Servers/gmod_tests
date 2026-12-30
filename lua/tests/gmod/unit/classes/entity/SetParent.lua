@@ -1,6 +1,16 @@
 --- @type GLuaTest_TestGroup
-return WithParentTools( {
+return WithEntityTools( {
     groupName = "Entity:SetParent",
+
+    beforeEach = function( state )
+        state.parent = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.parent:SetPos( Vector( 100, 0, 1000 ) )
+        state.eyes = state.parent:LookupAttachment( "eyes" )
+
+        state.child = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+        state.child:SetPos( Vector( 150, 0, 1000 ) )
+        state.child:GetPhysicsObject():EnableMotion( false )
+    end,
 
     cases = {
         {
@@ -78,10 +88,11 @@ return WithParentTools( {
             async = true,
             coroutine = true,
             func = function( state )
-                state.npc = MakeTestEntity( "npc_kleiner", "models/kleiner.mdl", true, false, Vector( 200, 0, 1000 ) )
+                local npc = state.addEntity( "npc_kleiner", "models/kleiner.mdl" )
+                npc:SetPos( Vector( 200, 0, 1000 ) )
 
                 local function getHits()
-                    local center = state.npc:WorldSpaceCenter()
+                    local center = npc:WorldSpaceCenter()
                     local traceData = {
                         start = center + Vector( 0, 40, 0 ),
                         endpos = center,
@@ -100,20 +111,16 @@ return WithParentTools( {
 
                 WaitForTicks( 5 )
                 local lineBefore, hullBefore = getHits()
-                expect( lineBefore ).to.equal( state.npc )
-                expect( hullBefore ).to.equal( state.npc )
+                expect( lineBefore ).to.equal( npc )
+                expect( hullBefore ).to.equal( npc )
 
-                state.npc:SetParent( state.parent )
+                npc:SetParent( state.parent )
                 WaitForTicks( 10 )
                 local lineAfter, hullAfter = getHits()
                 expect( lineAfter ).to.equal( NULL )
-                expect( hullAfter ).to.equal( state.npc )
+                expect( hullAfter ).to.equal( npc )
 
                 done()
-            end,
-
-            cleanup = function( state )
-                SafeRemoveEntity( state.npc )
             end
         },
 
@@ -166,12 +173,19 @@ return WithParentTools( {
         {
             name = "Wraps attachments above 255",
             func = function( state )
+                local errors = {}
+                hook.Add( "OnLuaError", "GmodTests", function( err ) table.insert( errors, err ) end )
+
                 state.child:SetParent( state.parent, 255 )
                 expect( state.child:GetParentAttachment() ).to.equal( 255 )
+                expect( errors ).to.deepEqual( {} )
 
                 state.child:SetParent( state.parent, 256 )
                 expect( state.child:GetParentAttachment() ).to.equal( 0 )
                 expect( state.child:GetParent() ).to.equal( state.parent )
+                expect( errors ).to.deepEqual( {
+                    "Invalid attachment supplied to Entity.SetParent, must be 0 or above, and less than the attachment count."
+                } )
             end
         },
 

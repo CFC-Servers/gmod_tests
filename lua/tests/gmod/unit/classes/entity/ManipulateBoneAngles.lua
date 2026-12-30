@@ -1,6 +1,11 @@
 --- @type GLuaTest_TestGroup
-return WithBoneTools( {
+return WithEntityTools( {
     groupName = "Entity:ManipulateBoneAngles",
+
+    beforeEach = function( state )
+        state.kleiner = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.headBone = state.kleiner:LookupBone( "ValveBiped.Bip01_Head1" )
+    end,
 
     cases = {
         {
@@ -16,15 +21,15 @@ return WithBoneTools( {
             async = true,
             coroutine = true,
             func = function( state )
-                local ent = state.ent
-                local neck = ent:GetBoneParent( state.headBone )
-                local neckPos, neckAng = ent:GetBonePosition( neck )
-                local headPos = ent:GetBonePosition( state.headBone )
-                ent:ManipulateBoneAngles( neck, Angle( 0, 90, 0 ) )
+                local kleiner = state.kleiner
+                local neck = kleiner:GetBoneParent( state.headBone )
+                local neckPos, neckAng = kleiner:GetBonePosition( neck )
+                local headPos = kleiner:GetBonePosition( state.headBone )
+                kleiner:ManipulateBoneAngles( neck, Angle( 0, 90, 0 ) )
 
                 WaitForTicks( 10 )
-                local newNeckPos, newNeckAng = ent:GetBonePosition( neck )
-                local newHeadPos = ent:GetBonePosition( state.headBone )
+                local newNeckPos, newNeckAng = kleiner:GetBonePosition( neck )
+                local newHeadPos = kleiner:GetBonePosition( state.headBone )
 
                 expect( newNeckPos:Distance( neckPos ) ).to.aboutEqual( 0, 0.01 )
                 expect( newNeckAng:IsEqualTol( neckAng, 1 ) ).to.beFalse()
@@ -40,15 +45,15 @@ return WithBoneTools( {
             async = true,
             coroutine = true,
             func = function( state )
-                local _, before = state.ent:GetBonePosition( state.headBone )
-                state.ent:ManipulateBoneAngles( state.headBone, Angle( 0, 90, 0 ) )
+                local _, before = state.kleiner:GetBonePosition( state.headBone )
+                state.kleiner:ManipulateBoneAngles( state.headBone, Angle( 0, 90, 0 ) )
 
                 WaitForTicks( 3 )
-                local _, cached = state.ent:GetBonePosition( state.headBone )
+                local _, cached = state.kleiner:GetBonePosition( state.headBone )
                 expect( cached:IsEqualTol( before, 0.01 ) ).to.beTrue()
 
                 WaitForTicks( 10 )
-                local _, after = state.ent:GetBonePosition( state.headBone )
+                local _, after = state.kleiner:GetBonePosition( state.headBone )
                 expect( after:IsEqualTol( before, 1 ) ).to.beFalse()
 
                 done()
@@ -58,24 +63,25 @@ return WithBoneTools( {
         {
             name = "Keeps angles beyond a full turn",
             func = function( state )
-                state.ent:ManipulateBoneAngles( 0, Angle( 400, -720, 1000 ) )
-                expect( state.ent:GetManipulateBoneAngles( 0 ) ).to.equal( Angle( 400, -720, 1000 ) )
+                state.kleiner:ManipulateBoneAngles( 0, Angle( 400, -720, 1000 ) )
+                expect( state.kleiner:GetManipulateBoneAngles( 0 ) ).to.equal( Angle( 400, -720, 1000 ) )
             end
         },
 
         {
             name = "Does nothing to an entity without a model",
             func = function( state )
-                state.modelless:ManipulateBoneAngles( 0, Angle( 10, 20, 30 ) )
-                expect( state.modelless:GetManipulateBoneAngles( 0 ) ).to.equal( Angle( 0, 0, 0 ) )
+                local modelless = state.addEntity( "info_target" )
+                modelless:ManipulateBoneAngles( 0, Angle( 10, 20, 30 ) )
+                expect( modelless:GetManipulateBoneAngles( 0 ) ).to.equal( Angle( 0, 0, 0 ) )
             end
         },
 
         {
             name = "Still applies on the server when networking is disabled",
             func = function( state )
-                state.ent:ManipulateBoneAngles( state.headBone, Angle( 10, 20, 30 ), false )
-                expect( state.ent:GetManipulateBoneAngles( state.headBone ) ).to.equal( Angle( 10, 20, 30 ) )
+                state.kleiner:ManipulateBoneAngles( state.headBone, Angle( 10, 20, 30 ), false )
+                expect( state.kleiner:GetManipulateBoneAngles( state.headBone ) ).to.equal( Angle( 10, 20, 30 ) )
             end
         },
 
@@ -83,7 +89,7 @@ return WithBoneTools( {
             name = "Errors when only given a bone",
             func = function( state )
                 local subject = function()
-                    state.ent:ManipulateBoneAngles( 0 )
+                    state.kleiner:ManipulateBoneAngles( 0 )
                 end
 
                 expect( subject ).to.errWith( "bad argument #2 to 'ManipulateBoneAngles' (Angle expected, got no value)" )

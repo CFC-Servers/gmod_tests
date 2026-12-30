@@ -1,6 +1,10 @@
 --- @type GLuaTest_TestGroup
-return WithParentTools( {
+return WithEntityTools( {
     groupName = "Entity:SetTransmitWithParent",
+
+    beforeEach = function( state )
+        state.child = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+    end,
 
     cases = {
         {

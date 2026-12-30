@@ -1,6 +1,11 @@
 --- @type GLuaTest_TestGroup
-return WithBoneTools( {
+return WithEntityTools( {
     groupName = "Entity:CopyBoneMatrix",
+
+    beforeEach = function( state )
+        state.kleiner = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.headBone = state.kleiner:LookupBone( "ValveBiped.Bip01_Head1" )
+    end,
 
     cases = {
         {
@@ -15,9 +20,9 @@ return WithBoneTools( {
             name = "Writes the bone's transform to the given matrix",
             func = function( state )
                 local matrix = Matrix()
-                state.ent:CopyBoneMatrix( state.headBone, matrix )
+                state.kleiner:CopyBoneMatrix( state.headBone, matrix )
 
-                expect( matrix ).to.equal( state.ent:GetBoneMatrix( state.headBone ) )
+                expect( matrix ).to.equal( state.kleiner:GetBoneMatrix( state.headBone ) )
             end
         },
 
@@ -26,7 +31,7 @@ return WithBoneTools( {
             func = function( state )
                 local matrix = Matrix()
                 matrix:SetTranslation( Vector( 1, 2, 3 ) )
-                state.ent:CopyBoneMatrix( state.ent:GetBoneCount(), matrix )
+                state.kleiner:CopyBoneMatrix( state.kleiner:GetBoneCount(), matrix )
 
                 expect( matrix:GetTranslation() ).to.equal( Vector( 1, 2, 3 ) )
             end
@@ -36,7 +41,7 @@ return WithBoneTools( {
             name = "Errors when only given a bone",
             func = function( state )
                 local subject = function()
-                    state.ent:CopyBoneMatrix( 0 )
+                    state.kleiner:CopyBoneMatrix( 0 )
                 end
 
                 expect( subject ).to.errWith( "bad argument #2 to 'CopyBoneMatrix' (VMatrix expected, got no value)" )

@@ -1,6 +1,14 @@
 --- @type GLuaTest_TestGroup
-return WithParentTools( {
+return WithEntityTools( {
     groupName = "Entity:SetAttachment",
+
+    beforeEach = function( state )
+        state.parent = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.parent:SetPos( Vector( 100, 0, 1000 ) )
+        state.eyes = state.parent:LookupAttachment( "eyes" )
+
+        state.child = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+    end,
 
     cases = {
         {
@@ -14,51 +22,36 @@ return WithParentTools( {
         {
             name = "Parents a sprite, but doesn't set its parent attachment",
             func = function( state )
-                state.sprite = ents.Create( "env_sprite" )
-                state.sprite:SetPos( Vector( 5, 5, 1000 ) )
-                state.sprite:Spawn()
-                state.sprite:SetAttachment( state.parent, state.eyes )
+                local sprite = state.addEntity( "env_sprite" )
+                sprite:SetPos( Vector( 5, 5, 1000 ) )
+                sprite:SetAttachment( state.parent, state.eyes )
 
-                expect( state.sprite:GetParent() ).to.equal( state.parent )
-                expect( state.sprite:GetParentAttachment() ).to.equal( 0 )
-                expect( state.sprite:GetInternalVariable( "m_nAttachment" ) ).to.equal( state.eyes )
-            end,
-
-            cleanup = function( state )
-                SafeRemoveEntity( state.sprite )
+                expect( sprite:GetParent() ).to.equal( state.parent )
+                expect( sprite:GetParentAttachment() ).to.equal( 0 )
+                expect( sprite:GetInternalVariable( "m_nAttachment" ) ).to.equal( state.eyes )
             end
         },
 
         {
             name = "Moves the sprite to the origin of the entity, not to the attachment",
             func = function( state )
-                state.sprite = ents.Create( "env_sprite" )
-                state.sprite:SetPos( Vector( 5, 5, 1000 ) )
-                state.sprite:Spawn()
-                state.sprite:SetAttachment( state.parent, state.eyes )
+                local sprite = state.addEntity( "env_sprite" )
+                sprite:SetPos( Vector( 5, 5, 1000 ) )
+                sprite:SetAttachment( state.parent, state.eyes )
 
-                expect( state.sprite:GetPos() ).to.equal( Vector( 100, 0, 1000 ) )
-            end,
-
-            cleanup = function( state )
-                SafeRemoveEntity( state.sprite )
+                expect( sprite:GetPos() ).to.equal( Vector( 100, 0, 1000 ) )
             end
         },
 
         {
             name = "Unparents the sprite when given NULL",
             func = function( state )
-                state.sprite = ents.Create( "env_sprite" )
-                state.sprite:SetPos( Vector( 5, 5, 1000 ) )
-                state.sprite:Spawn()
-                state.sprite:SetAttachment( state.parent, state.eyes )
+                local sprite = state.addEntity( "env_sprite" )
+                sprite:SetPos( Vector( 5, 5, 1000 ) )
+                sprite:SetAttachment( state.parent, state.eyes )
 
-                state.sprite:SetAttachment( NULL, 1 )
-                expect( state.sprite:GetParent() ).to.equal( NULL )
-            end,
-
-            cleanup = function( state )
-                SafeRemoveEntity( state.sprite )
+                sprite:SetAttachment( NULL, 1 )
+                expect( sprite:GetParent() ).to.equal( NULL )
             end
         },
 

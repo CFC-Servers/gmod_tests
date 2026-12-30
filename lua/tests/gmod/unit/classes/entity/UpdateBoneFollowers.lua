@@ -1,6 +1,14 @@
 --- @type GLuaTest_TestGroup
-return WithBoneFollowerEntity( {
+return WithEntityTools( {
     groupName = "Entity:UpdateBoneFollowers",
+
+    beforeAll = function()
+        scripted_ents.Register( { Type = "anim", Base = "base_anim" }, "gmod_tests_bone_follower_parent" )
+    end,
+
+    beforeEach = function( state )
+        state.kleiner = state.addEntity( "gmod_tests_bone_follower_parent", "models/player/kleiner.mdl" )
+    end,
 
     cases = {
         {
@@ -16,13 +24,13 @@ return WithBoneFollowerEntity( {
             async = true,
             coroutine = true,
             func = function( state )
-                state.ent:CreateBoneFollowers( { state.headBoneName } )
-                local follower = state.ent:GetBoneFollowers()[1].follower
+                state.kleiner:CreateBoneFollowers( { "ValveBiped.Bip01_Head1" } )
+                local follower = state.kleiner:GetBoneFollowers()[1].follower
                 local before = follower:GetPos()
 
-                state.ent:SetPos( Vector( 100, 0, 0 ) )
+                state.kleiner:SetPos( Vector( 100, 0, 0 ) )
                 WaitForTicks( 10 )
-                state.ent:UpdateBoneFollowers()
+                state.kleiner:UpdateBoneFollowers()
                 expect( follower:GetPos():Distance( before ) ).to.aboutEqual( 0, 0.01 )
 
                 WaitForTicks( 20 )
@@ -37,11 +45,11 @@ return WithBoneFollowerEntity( {
             async = true,
             coroutine = true,
             func = function( state )
-                state.ent:CreateBoneFollowers( { state.headBoneName } )
-                local follower = state.ent:GetBoneFollowers()[1].follower
+                state.kleiner:CreateBoneFollowers( { "ValveBiped.Bip01_Head1" } )
+                local follower = state.kleiner:GetBoneFollowers()[1].follower
                 local before = follower:GetPos()
 
-                state.ent:SetPos( Vector( 100, 0, 0 ) )
+                state.kleiner:SetPos( Vector( 100, 0, 0 ) )
                 WaitForTicks( 20 )
                 expect( follower:GetPos():Distance( before ) ).to.aboutEqual( 0, 0.01 )
 
@@ -53,7 +61,7 @@ return WithBoneFollowerEntity( {
             name = "Does nothing without followers",
             func = function( state )
                 local subject = function()
-                    state.ent:UpdateBoneFollowers()
+                    state.kleiner:UpdateBoneFollowers()
                 end
 
                 expect( subject ).to.succeed()

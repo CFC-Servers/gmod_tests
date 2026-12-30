@@ -1,6 +1,11 @@
 --- @type GLuaTest_TestGroup
-return WithParentTools( {
+return WithEntityTools( {
     groupName = "Entity:SetParentPhysNum",
+
+    beforeEach = function( state )
+        state.parent = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.child = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+    end,
 
     cases = {
         {

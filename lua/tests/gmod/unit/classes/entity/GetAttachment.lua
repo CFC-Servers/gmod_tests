@@ -1,6 +1,11 @@
 --- @type GLuaTest_TestGroup
-return WithBoneTools( {
+return WithEntityTools( {
     groupName = "Entity:GetAttachment",
+
+    beforeEach = function( state )
+        state.kleiner = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.headBone = state.kleiner:LookupBone( "ValveBiped.Bip01_Head1" )
+    end,
 
     cases = {
         {
@@ -14,8 +19,8 @@ return WithBoneTools( {
         {
             name = "Returns the position, angles and bone of an attachment",
             func = function( state )
-                local eyes = state.ent:GetAttachment( 1 )
-                local headPos = state.ent:GetBonePosition( state.headBone )
+                local eyes = state.kleiner:GetAttachment( 1 )
+                local headPos = state.kleiner:GetBonePosition( state.headBone )
 
                 expect( eyes.Bone ).to.equal( state.headBone )
                 expect( eyes.Ang ).to.beA( "Angle" )
@@ -29,15 +34,15 @@ return WithBoneTools( {
             async = true,
             coroutine = true,
             func = function( state )
-                local before = state.ent:GetAttachment( 1 ).Pos
-                state.ent:SetPos( Vector( 100, 0, 0 ) )
+                local before = state.kleiner:GetAttachment( 1 ).Pos
+                state.kleiner:SetPos( Vector( 100, 0, 0 ) )
 
                 WaitForTicks( 3 )
-                local cached = state.ent:GetAttachment( 1 ).Pos
+                local cached = state.kleiner:GetAttachment( 1 ).Pos
                 expect( cached:Distance( before ) ).to.aboutEqual( 0, 0.01 )
 
                 WaitForTicks( 10 )
-                local after = state.ent:GetAttachment( 1 ).Pos
+                local after = state.kleiner:GetAttachment( 1 ).Pos
                 expect( after:Distance( before + Vector( 100, 0, 0 ) ) ).to.aboutEqual( 0, 0.01 )
 
                 done()
@@ -48,10 +53,10 @@ return WithBoneTools( {
             name = "Returns the new position in the tick the entity moves (since 2026.12.11)",
             when = VERSION >= 261211,
             func = function( state )
-                local before = state.ent:GetAttachment( 1 ).Pos
-                state.ent:SetPos( Vector( 100, 0, 0 ) )
+                local before = state.kleiner:GetAttachment( 1 ).Pos
+                state.kleiner:SetPos( Vector( 100, 0, 0 ) )
 
-                local after = state.ent:GetAttachment( 1 ).Pos
+                local after = state.kleiner:GetAttachment( 1 ).Pos
                 expect( after:Distance( before + Vector( 100, 0, 0 ) ) ).to.aboutEqual( 0, 0.01 )
             end
         },
@@ -61,11 +66,11 @@ return WithBoneTools( {
             async = true,
             coroutine = true,
             func = function( state )
-                local before = state.ent:GetAttachment( 1 ).Pos
-                state.ent:ManipulateBonePosition( state.headBone, Vector( 10, 0, 0 ) )
+                local before = state.kleiner:GetAttachment( 1 ).Pos
+                state.kleiner:ManipulateBonePosition( state.headBone, Vector( 10, 0, 0 ) )
 
                 WaitForTicks( 10 )
-                local after = state.ent:GetAttachment( 1 ).Pos
+                local after = state.kleiner:GetAttachment( 1 ).Pos
                 expect( after:Distance( before ) ).to.aboutEqual( 10, 0.01 )
 
                 done()
@@ -75,10 +80,10 @@ return WithBoneTools( {
         {
             name = "Returns nil for an attachment that doesn't exist",
             func = function( state )
-                local zero = state.ent:GetAttachment( 0 )
+                local zero = state.kleiner:GetAttachment( 0 )
                 expect( zero ).to.beNil()
 
-                local pastEnd = state.ent:GetAttachment( #state.ent:GetAttachments() + 1 )
+                local pastEnd = state.kleiner:GetAttachment( #state.kleiner:GetAttachments() + 1 )
                 expect( pastEnd ).to.beNil()
             end
         },
@@ -86,7 +91,8 @@ return WithBoneTools( {
         {
             name = "Returns nil for an entity without a model",
             func = function( state )
-                local attachment = state.modelless:GetAttachment( 1 )
+                local modelless = state.addEntity( "info_target" )
+                local attachment = modelless:GetAttachment( 1 )
                 expect( attachment ).to.beNil()
             end
         },
@@ -95,7 +101,7 @@ return WithBoneTools( {
             name = "Errors when given no argument",
             func = function( state )
                 local subject = function()
-                    state.ent:GetAttachment()
+                    state.kleiner:GetAttachment()
                 end
 
                 expect( subject ).to.errWith( "bad argument #1 to 'GetAttachment' (number expected, got no value)" )

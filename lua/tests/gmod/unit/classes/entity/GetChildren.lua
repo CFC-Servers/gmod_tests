@@ -1,6 +1,11 @@
 --- @type GLuaTest_TestGroup
-return WithParentTools( {
+return WithEntityTools( {
     groupName = "Entity:GetChildren",
+
+    beforeEach = function( state )
+        state.parent = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.child = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+    end,
 
     cases = {
         {
@@ -21,35 +26,27 @@ return WithParentTools( {
         {
             name = "Returns the newest child first",
             func = function( state )
-                state.newest = MakeTestEntity( nil, nil, true, true )
+                local newest = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
                 state.child:SetParent( state.parent )
-                state.newest:SetParent( state.parent )
+                newest:SetParent( state.parent )
 
                 local children = state.parent:GetChildren()
                 expect( #children ).to.equal( 2 )
-                expect( children[1] ).to.equal( state.newest )
+                expect( children[1] ).to.equal( newest )
                 expect( children[2] ).to.equal( state.child )
-            end,
-
-            cleanup = function( state )
-                SafeRemoveEntity( state.newest )
             end
         },
 
         {
             name = "Does not include the children of its children",
             func = function( state )
-                state.grandchild = MakeTestEntity( nil, nil, true, true )
+                local grandchild = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
                 state.child:SetParent( state.parent )
-                state.grandchild:SetParent( state.child )
+                grandchild:SetParent( state.child )
 
                 local children = state.parent:GetChildren()
                 expect( #children ).to.equal( 1 )
                 expect( children[1] ).to.equal( state.child )
-            end,
-
-            cleanup = function( state )
-                SafeRemoveEntity( state.grandchild )
             end
         },
 

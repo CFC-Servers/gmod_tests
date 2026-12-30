@@ -1,6 +1,16 @@
 --- @type GLuaTest_TestGroup
-return WithParentTools( {
+return WithEntityTools( {
     groupName = "Entity:FollowBone",
+
+    beforeEach = function( state )
+        state.parent = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.parent:SetPos( Vector( 100, 0, 1000 ) )
+        state.headBone = state.parent:LookupBone( "ValveBiped.Bip01_Head1" )
+
+        state.child = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+        state.child:SetPos( Vector( 150, 0, 1000 ) )
+        state.child:GetPhysicsObject():EnableMotion( false )
+    end,
 
     cases = {
         {

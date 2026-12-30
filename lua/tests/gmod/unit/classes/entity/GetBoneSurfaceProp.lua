@@ -1,6 +1,13 @@
 --- @type GLuaTest_TestGroup
-return WithBoneTools( {
+return WithEntityTools( {
     groupName = "Entity:GetBoneSurfaceProp",
+
+    beforeEach = function( state )
+        state.kleiner = state.addEntity( "prop_dynamic", "models/player/kleiner.mdl" )
+        state.headBone = state.kleiner:LookupBone( "ValveBiped.Bip01_Head1" )
+
+        state.oilDrum = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+    end,
 
     cases = {
         {
@@ -14,23 +21,24 @@ return WithBoneTools( {
         {
             name = "Returns the name of a bone's surface property",
             func = function( state )
-                expect( state.ent:GetBoneSurfaceProp( state.headBone ) ).to.equal( "flesh" )
-                expect( state.prop:GetBoneSurfaceProp( 0 ) ).to.equal( "metal_barrel" )
+                expect( state.kleiner:GetBoneSurfaceProp( state.headBone ) ).to.equal( "flesh" )
+                expect( state.oilDrum:GetBoneSurfaceProp( 0 ) ).to.equal( "metal_barrel" )
             end
         },
 
         {
             name = "Returns the number 0 for a bone that doesn't exist",
             func = function( state )
-                expect( state.ent:GetBoneSurfaceProp( state.ent:GetBoneCount() ) ).to.equal( 0 )
-                expect( state.ent:GetBoneSurfaceProp( -1 ) ).to.equal( 0 )
+                expect( state.kleiner:GetBoneSurfaceProp( state.kleiner:GetBoneCount() ) ).to.equal( 0 )
+                expect( state.kleiner:GetBoneSurfaceProp( -1 ) ).to.equal( 0 )
             end
         },
 
         {
             name = "Returns an empty string for an entity without a model",
             func = function( state )
-                expect( state.modelless:GetBoneSurfaceProp( 0 ) ).to.equal( "" )
+                local modelless = state.addEntity( "info_target" )
+                expect( modelless:GetBoneSurfaceProp( 0 ) ).to.equal( "" )
             end
         },
 
@@ -38,7 +46,7 @@ return WithBoneTools( {
             name = "Errors when given no argument",
             func = function( state )
                 local subject = function()
-                    state.ent:GetBoneSurfaceProp()
+                    state.kleiner:GetBoneSurfaceProp()
                 end
 
                 expect( subject ).to.errWith( "bad argument #1 to 'GetBoneSurfaceProp' (number expected, got no value)" )

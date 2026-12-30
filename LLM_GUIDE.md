@@ -79,6 +79,8 @@ return {
 
 - Start with an "Exists on the ..." case. For class methods, check the metatable from `FindMetaTable`.
 - Name result locals after what they represent (`zero`, `negative`), not `result1`.
+- When a test depends on a specific class, model or position, spawn it in the test file with `state.addEntity`. Name it after what it is (`state.kleiner`, `state.oilDrum`), or after its role if the relationship is what's tested (`state.parent`, `state.child`).
+- Some engine functions print a Lua error without throwing it, so `errWith` can't see it. Record it with a hook on `OnLuaError` and check the text. It still shows up in the console.
 - Don't add comments explaining why a test is written a certain way. A short comment about the GMod behavior itself is fine.
 - Prefer a plain local or closure over a stub when it does the job.
 - Use real entities and bots when testing engine methods. A fake table would only test itself.
@@ -90,14 +92,12 @@ These live in `lua/gluatest/extensions/`. Check there before writing your own, a
 | Helper | Use it for |
 |---|---|
 | `WithTestEntity( group, config? )` | A fresh `state.ent` for each case, available in `beforeEach` and `afterEach` and removed after `afterEach` |
-| `MakeTestEntity( class?, model?, spawn?, freeze?, pos? )` | A one-off entity. You have to remove it in `cleanup` |
-| `WithDamageTools( group )` | Tests that hurt things. Each case gets two living bots, `state.victim` and `state.attacker`, and `state.makeDamage`. `state.addEntity` spawns an entity and removes it afterwards, and `state.recordHooks` lists which hooks ran, in order. Includes `WithBotTestTools` |
+| `MakeTestEntity( class?, model?, spawn?, freeze? )` | A one-off entity. You have to remove it in `cleanup` |
+| `WithEntityTools( group, config? )` | `state.addEntity( class, model?, keyValues? )` spawns an entity and removes it afterwards |
+| `WithDamageTools( group )` | Tests that hurt things. Each case gets two living bots, `state.victim` and `state.attacker`, and `state.makeDamage`. `state.recordHooks` lists which hooks ran, in order. Includes `WithEntityTools` and `WithBotTestTools` |
 | `WithBotTestTools( group, config? )` | `state.addBot()`, `state.addBots( n )`, `state.kickBot( bot )`, `state.kickAllBots()` |
 | `WithFileTestTools( group )` | `state.getTestFile( name, write? )`, closed and deleted afterwards. `state.dir` is an empty directory in `DATA` for each case, deleted with its contents |
 | `WithPhysicsPlatform( group )` | A frozen `state.platform` with a `state.box` about to land on it, for testing contact between physics objects |
-| `WithBoneTools( group )` | Bones and attachments. `state.ent` is a character whose head is `state.headBone`, `state.prop` has a single bone, and `state.modelless` has no model |
-| `WithBoneFollowerEntity( group )` | A scripted `state.ent` that can create bone followers |
-| `WithParentTools( group )` | A `state.parent` character and a `state.child` prop, which aren't parented yet |
 | `MakePhysicsBox( pos, halfSize, material? )` | A one-off box with physics, which starts asleep. You have to remove it in `cleanup` |
 | `WaitForTicks( n )`, `WaitForEmptyServer()` | Waiting inside cases with both `async = true` and `coroutine = true` |
 | `WHEN_NO_HUMANS` | A `when` condition for cases that a connected player would disrupt |

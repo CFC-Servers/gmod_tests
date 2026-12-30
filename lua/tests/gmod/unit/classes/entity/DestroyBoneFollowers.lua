@@ -1,6 +1,14 @@
 --- @type GLuaTest_TestGroup
-return WithBoneFollowerEntity( {
+return WithEntityTools( {
     groupName = "Entity:DestroyBoneFollowers",
+
+    beforeAll = function()
+        scripted_ents.Register( { Type = "anim", Base = "base_anim" }, "gmod_tests_bone_follower_parent" )
+    end,
+
+    beforeEach = function( state )
+        state.kleiner = state.addEntity( "gmod_tests_bone_follower_parent", "models/player/kleiner.mdl" )
+    end,
 
     cases = {
         {
@@ -16,12 +24,12 @@ return WithBoneFollowerEntity( {
             async = true,
             coroutine = true,
             func = function( state )
-                state.ent:CreateBoneFollowers()
-                local followers = state.ent:GetBoneFollowers()
+                state.kleiner:CreateBoneFollowers()
+                local followers = state.kleiner:GetBoneFollowers()
                 expect( #followers ).to.equal( 15 )
 
-                state.ent:DestroyBoneFollowers()
-                expect( state.ent:GetBoneFollowers() ).to.deepEqual( {} )
+                state.kleiner:DestroyBoneFollowers()
+                expect( state.kleiner:GetBoneFollowers() ).to.deepEqual( {} )
 
                 WaitForTicks( 2 )
                 expect( followers[1].follower ).to.beInvalid()
@@ -35,11 +43,11 @@ return WithBoneFollowerEntity( {
         {
             name = "Allows followers to be created again",
             func = function( state )
-                state.ent:CreateBoneFollowers()
-                state.ent:DestroyBoneFollowers()
-                state.ent:CreateBoneFollowers( { state.headBoneName } )
+                state.kleiner:CreateBoneFollowers()
+                state.kleiner:DestroyBoneFollowers()
+                state.kleiner:CreateBoneFollowers( { "ValveBiped.Bip01_Head1" } )
 
-                expect( #state.ent:GetBoneFollowers() ).to.equal( 1 )
+                expect( #state.kleiner:GetBoneFollowers() ).to.equal( 1 )
             end
         },
 
@@ -47,7 +55,7 @@ return WithBoneFollowerEntity( {
             name = "Does nothing without followers",
             func = function( state )
                 local subject = function()
-                    state.ent:DestroyBoneFollowers()
+                    state.kleiner:DestroyBoneFollowers()
                 end
 
                 expect( subject ).to.succeed()
