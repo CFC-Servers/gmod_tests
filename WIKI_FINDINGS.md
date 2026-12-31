@@ -701,6 +701,358 @@ physObj:GetMaterial() --> "metal"
 - **Actual:** an entity without a model returns `0`, and so does one whose model file doesn't exist. `-1` was never seen.
 - **Proof:** `classes/entity/LookupAttachment.lua`: "Returns 0 for an entity without a model". The missing model file was checked by hand
 
+## Entity physics and collisions
+
+The entries in this section were only seen on `x86-64` so far.
+
+### Entity:PhysicsInit: also changes the move type
+- **Page:** [Entity:PhysicsInit](https://wiki.facepunch.com/gmod/Entity:PhysicsInit)
+- **Added:** 2026-12-30
+- **Wiki:** "If successful, this function will automatically call Entity:SetSolid( solidType ) and Entity:SetSolidFlags( 0 )."
+- **Actual:** it also sets the move type to `MOVETYPE_VPHYSICS`, so a move type that was set earlier is lost.
+- **Proof:** `classes/entity/PhysicsInit.lua`: "Also sets the move type to MOVETYPE_VPHYSICS"
+
+### Entity:PhysicsInitStatic: the previous physics object is removed even when it fails
+- **Page:** [Entity:PhysicsInitStatic](https://wiki.facepunch.com/gmod/Entity:PhysicsInitStatic)
+- **Added:** 2026-12-30
+- **Wiki:** "If successful, the previous physics object is removed."
+- **Actual:** when the model has no physics mesh, it returns `false` and the entity is left without a physics object. `Entity:PhysicsInit` keeps the previous one in that case.
+- **Proof:** `classes/entity/PhysicsInitStatic.lua`: "Destroys the previous physics object even when it fails", `classes/entity/PhysicsInit.lua`: "Returns false and changes nothing when the model has no physics mesh"
+
+### Entity:PhysicsInitStatic: the physics object doesn't follow an entity with MOVETYPE_NONE
+- **Page:** [Entity:PhysicsInitStatic](https://wiki.facepunch.com/gmod/Entity:PhysicsInitStatic)
+- **Added:** 2026-12-30
+- **Wiki:** doesn't mention it
+- **Actual:** an `anim` entity starts with `MOVETYPE_NONE`, and `Entity:PhysicsInitStatic` doesn't change that. After `Entity:SetPos`, the physics object stays at the old position, so other physics objects still collide with it there. `PhysObj:SetPos` moves it. With `MOVETYPE_VPHYSICS`, it follows the entity.
+- **Proof:** `classes/entity/PhysicsInitStatic.lua`: "Leaves the physics object behind when an entity with MOVETYPE_NONE moves", "Still stops things at its old position after an entity with MOVETYPE_NONE moves", "Follows the entity when it has MOVETYPE_VPHYSICS"
+
+### Entity:PhysicsInitBox: line traces still hit the model
+- **Page:** [Entity:PhysicsInitBox](https://wiki.facepunch.com/gmod/Entity:PhysicsInitBox)
+- **Added:** 2026-12-30
+- **Wiki:** doesn't mention it
+- **Actual:** `util.TraceLine` keeps hitting the shape of the model until `Entity:EnableCustomCollisions` is called. Hull traces hit the new box right away.
+- **Proof:** `classes/entity/PhysicsInitBox.lua`: "Leaves line traces hitting the model until EnableCustomCollisions is called", "Changes what hull traces hit right away"
+
+### Entity:PhysicsInitSphere: sets SOLID_VPHYSICS, not SOLID_BBOX
+- **Page:** [Entity:PhysicsInitSphere](https://wiki.facepunch.com/gmod/Entity:PhysicsInitSphere)
+- **Added:** 2026-12-30
+- **Wiki:** "Entity:SetSolid( `SOLID_BBOX` )"
+- **Actual:** the solid type is `SOLID_VPHYSICS` afterwards.
+- **Proof:** `classes/entity/PhysicsInitSphere.lua`: "Sets the solid type to SOLID_VPHYSICS"
+
+### Entity:PhysicsInitMultiConvex, Entity:PhysicsFromMesh: return false on failure, not nil
+- **Page:** [Entity:PhysicsInitMultiConvex](https://wiki.facepunch.com/gmod/Entity:PhysicsInitMultiConvex), [Entity:PhysicsFromMesh](https://wiki.facepunch.com/gmod/Entity:PhysicsFromMesh)
+- **Added:** 2026-12-30
+- **Wiki:** "Returns `true` on success, `nil` otherwise."
+- **Actual:** both return `false`, so a check like `== nil` never sees the failure.
+- **Proof:** `classes/entity/PhysicsInitMultiConvex.lua`: "Returns false and keeps the previous physics object without a solid shape", `classes/entity/PhysicsFromMesh.lua`: "Returns false and keeps the previous physics object without a whole triangle"
+
+### Entity:PhysicsInitConvex, Entity:PhysicsInitMultiConvex, Entity:PhysicsFromMesh: ignore everything after a bad value
+- **Page:** [Entity:PhysicsInitConvex](https://wiki.facepunch.com/gmod/Entity:PhysicsInitConvex), [Entity:PhysicsInitMultiConvex](https://wiki.facepunch.com/gmod/Entity:PhysicsInitMultiConvex), [Entity:PhysicsFromMesh](https://wiki.facepunch.com/gmod/Entity:PhysicsFromMesh)
+- **Added:** 2026-12-30
+- **Wiki:** doesn't mention it
+- **Actual:** the list ends at the first value with the wrong type, such as a string between the points. The rest is dropped without an error. If what's left still makes a shape, the function returns `true` for a physics object that's missing a part. A cube with a string before its last point has a volume of `6667` instead of `8000`.
+- **Proof:** `classes/entity/PhysicsInitConvex.lua`: "Silently ignores every point after a value that isn't a vector", `classes/entity/PhysicsInitMultiConvex.lua`: "Silently ignores every shape after a value that isn't a table", `classes/entity/PhysicsFromMesh.lua`: "Silently ignores every triangle after a value that isn't a vector"
+
+### Entity:PhysicsInitShadow, Entity:MakePhysicsObjectAShadow: both arguments default to false
+- **Page:** [Entity:PhysicsInitShadow](https://wiki.facepunch.com/gmod/Entity:PhysicsInitShadow), [Entity:MakePhysicsObjectAShadow](https://wiki.facepunch.com/gmod/Entity:MakePhysicsObjectAShadow)
+- **Added:** 2026-12-30
+- **Wiki:** the default for `allowPhysicsMovement` and `allowPhysicsRotation` is "true"
+- **Actual:** without arguments, a crate that hits the shadow can't push or turn it. With only `true`, it's pushed but doesn't turn. Pass `true, true` for a shadow that reacts to both.
+- **Proof:** `classes/entity/PhysicsInitShadow.lua`: "Can't be pushed or turned without arguments", "Can be pushed but not turned with only allowPhysicsMovement", "Can be pushed and turned with both arguments, and returns to the entity", `classes/entity/MakePhysicsObjectAShadow.lua`: "Can't be pushed or turned without arguments", "Can be pushed but not turned with only allowPhysicsMovement", "Can be pushed and turned with both arguments"
+
+### Entity:PhysicsInitShadow: doesn't copy the previous physics object
+- **Page:** [Entity:PhysicsInitShadow](https://wiki.facepunch.com/gmod/Entity:PhysicsInitShadow)
+- **Added:** 2026-12-30
+- **Wiki:** "copies the properties of the current physics object to it if one exists"
+- **Actual:** a mass from `PhysObj:SetMass` and a material from `PhysObj:SetMaterial` are lost. The material is always `$MATERIAL_INDEX_SHADOW`. The mass is `50000`, or the normal mass of the model when `allowPhysicsMovement` is `true`. `Entity:MakePhysicsObjectAShadow( true )` keeps a custom mass.
+- **Proof:** `classes/entity/PhysicsInitShadow.lua`: "Does not keep the mass or material of the previous physics object", "Has the mass of the model with allowPhysicsMovement, but not a custom mass", `classes/entity/MakePhysicsObjectAShadow.lua`: "Keeps a custom mass with allowPhysicsMovement"
+
+### Entity:PhysicsInitShadow: doesn't follow an entity with MOVETYPE_NONE
+- **Page:** [Entity:PhysicsInitShadow](https://wiki.facepunch.com/gmod/Entity:PhysicsInitShadow)
+- **Added:** 2026-12-30
+- **Wiki:** "the physics object will attempt to return to the entity's coordinates every simulation tick"
+- **Actual:** an `anim` entity starts with `MOVETYPE_NONE`, and the physics object stays behind when it moves. It follows the entity with other move types like `MOVETYPE_VPHYSICS` or `MOVETYPE_FLY`, but `Entity:PhysicsInitShadow` doesn't change the move type.
+- **Proof:** `classes/entity/PhysicsInitShadow.lua`: "Stays behind when an entity with MOVETYPE_NONE moves", "Follows the entity when it has MOVETYPE_VPHYSICS or MOVETYPE_FLY"
+
+### Entity:SetModelScale: Activate makes a new physics object
+- **Page:** [Entity:SetModelScale](https://wiki.facepunch.com/gmod/Entity:SetModelScale)
+- **Added:** 2026-12-30
+- **Wiki:** "calling Entity:Activate after this will scale the collision bounds and PhysObj as well"
+- **Actual:** `Entity:Activate` replaces the physics object, so variables that hold the old one are invalid and a mass from `PhysObj:SetMass` is lost. The collision bounds are already scaled before it's called, but line traces still hit the old size until then. A later `Entity:PhysicsInit` makes a physics object without the scale.
+- **Proof:** `classes/entity/SetModelScale.lua`: "Changes the scale and the collision bounds right away, and returns nothing", "Does not change the physics object until Activate makes a new one", "Does not change what line traces hit until Activate", "Keeps a prop frozen through Activate, but loses its custom mass", "Is ignored by a later PhysicsInit"
+
+### Entity:SetCollisionGroup, Entity:CollisionRulesChanged: don't separate entities that already touch
+- **Page:** [Entity:SetCollisionGroup](https://wiki.facepunch.com/gmod/Entity:SetCollisionGroup), [Entity:CollisionRulesChanged](https://wiki.facepunch.com/gmod/Entity:CollisionRulesChanged)
+- **Added:** 2026-12-30
+- **Wiki:** doesn't mention it
+- **Actual:** a box that rests on another prop stays on it after the change, even when it's woken up. It only falls through once the two have moved apart.
+- **Proof:** `classes/entity/SetCollisionGroup.lua`: "Does not separate entities that are already touching", `classes/entity/CollisionRulesChanged.lua`: "Does not separate entities that are already touching until they move apart"
+
+### Entity:SetCollisionGroup: a player's own collision group doesn't let them through others
+- **Page:** [Entity:SetCollisionGroup](https://wiki.facepunch.com/gmod/Entity:SetCollisionGroup)
+- **Added:** 2026-12-30
+- **Wiki:** the example "produces reliable player-player nocollision" by giving one player `COLLISION_GROUP_PASSABLE_DOOR`
+- **Actual:** only the collision group of the player or prop that's in the way matters. Others can move through that player, but the player is still blocked by everyone with the default group. It's also reset when the player respawns.
+- **Proof:** `classes/entity/SetCollisionGroup.lua`: "Lets other players fall through a player with COLLISION_GROUP_PASSABLE_DOOR", "Does not let a player with COLLISION_GROUP_PASSABLE_DOOR fall through other players", "Is reset when a player respawns"
+
+### Entity:SetModelScale: a scale of 0 leaves an invisible physics object
+- **Page:** [Entity:SetModelScale](https://wiki.facepunch.com/gmod/Entity:SetModelScale)
+- **Added:** 2026-12-30
+- **Wiki:** "0 will not draw anything."
+- **Actual:** traces go through the entity, but its physics object keeps its full size, so props still land on it. `Entity:Activate` doesn't change that, unlike for other scales.
+- **Proof:** `classes/entity/SetModelScale.lua`: "Lets traces through with a scale of 0, but still stops props, even after Activate"
+
+### Entity:RemoveInternalConstraint: the number is a physics object, not a constraint
+- **Page:** [Entity:RemoveInternalConstraint](https://wiki.facepunch.com/gmod/Entity:RemoveInternalConstraint)
+- **Added:** 2026-12-30
+- **Wiki:** "Which constraint to break, values below 0 mean break them all"
+- **Actual:** the number is the physics object to detach from its parent, like the one from `Entity:TranslateBoneToPhysBone`. `0` does nothing, because the first physics object has no parent.
+- **Proof:** `classes/entity/RemoveInternalConstraint.lua`: "Detaches the part with the given physics object number", "Detaches nothing for 0, because the first part has no parent"
+
+### Entity:SetPhysConstraintObjects: has to be called before Activate
+- **Page:** [Entity:SetPhysConstraintObjects](https://wiki.facepunch.com/gmod/Entity:SetPhysConstraintObjects)
+- **Added:** 2026-12-30
+- **Wiki:** doesn't mention the order, although the example uses the right one
+- **Actual:** after `Entity:Activate`, it has no effect and doesn't error. The constraint never holds anything. It still works between `Entity:Spawn` and `Entity:Activate`.
+- **Proof:** `classes/entity/SetPhysConstraintObjects.lua`: "Does not hold anything when it's called after Spawn and Activate", "Still works between Spawn and Activate"
+
+### Entity:DropToFloor: ignores the angles of the entity
+- **Page:** [Entity:DropToFloor](https://wiki.facepunch.com/gmod/Entity:DropToFloor)
+- **Added:** 2026-12-30
+- **Wiki:** "Move an entity down until it collides with something."
+- **Actual:** the entity is dropped as if its angles were `0 0 0`. An oil drum that's upside down ends up completely below the floor, and one that lies on its side sinks about 14 units into it.
+- **Proof:** `classes/entity/DropToFloor.lua`: "Ignores the angles of the entity, so an upside down prop ends up below the floor". The drum on its side was checked by hand
+
+### Entity:DropToFloor: doesn't move when nothing is close enough
+- **Page:** [Entity:DropToFloor](https://wiki.facepunch.com/gmod/Entity:DropToFloor)
+- **Added:** 2026-12-30
+- **Wiki:** "Max trace dist."
+- **Actual:** an entity that's higher than `maxDist` above the floor stays exactly where it is. An entity outside of the world never moves, even right above another entity. Nothing is returned, so compare the position to see whether it worked.
+- **Proof:** `classes/entity/DropToFloor.lua`: "Does not move the entity at all when the floor is past the maximum distance", "Does nothing for an entity that is outside of the world, even above something that traces can hit"
+
+### Entity:SetPhysicsAttacker: the time limit is ignored
+- **Page:** [Entity:SetPhysicsAttacker](https://wiki.facepunch.com/gmod/Entity:SetPhysicsAttacker)
+- **Added:** 2026-12-30
+- **Wiki:** "Time in seconds until the entity forgets its physics attacker and prevents it from getting the kill credit."
+- **Actual:** the attacker is always kept for 5 seconds. With `0.1`, `Entity:GetPhysicsAttacker( 0 )` still returns the player 1.5 seconds later.
+- **Proof:** `classes/entity/SetPhysicsAttacker.lua`: "Always sets the time limit to 5 seconds", "Still has the attacker after a short time limit"
+
+### ENTITY:EndTouch: doesn't run when the trigger is removed
+- **Page:** [ENTITY:EndTouch](https://wiki.facepunch.com/gmod/ENTITY:EndTouch)
+- **Added:** 2026-12-30
+- **Wiki:** "Called when the entity stops touching another entity."
+- **Actual:** it doesn't run when the trigger itself is removed, so clean up in `ENTITY:OnRemove` as well. It does run when the other entity is removed, or after `Entity:SetTrigger( false )`.
+- **Proof:** `classes/entity/SetTrigger.lua`: "Does not run EndTouch when the trigger itself is removed", "Runs EndTouch when a prop is removed while it's inside", "Runs EndTouch for the props inside when it's turned off"
+
+## Entity inputs, key values and save values
+
+The entries in this section were only seen on `x86-64` so far.
+
+### Entity:AddCallback: errors when the callback isn't a function
+- **Page:** [Entity:AddCallback](https://wiki.facepunch.com/gmod/Entity:AddCallback)
+- **Added:** 2026-12-30
+- **Wiki:** "Returns nothing if the passed callback function was invalid or when asking for a non-existent hook."
+- **Actual:** it errors with `bad argument #2 to 'AddCallback' (function expected, got string)`. It only returns nothing for a hook that doesn't exist, which includes a hook name in the wrong case.
+- **Proof:** `classes/entity/AddCallback.lua`: "Errors when the callback isn't a function", "Returns nothing for a hook that doesn't exist or has the wrong case"
+
+### Entity:ClearAllOutputs: the name is case-sensitive
+- **Page:** [Entity:ClearAllOutputs](https://wiki.facepunch.com/gmod/Entity:ClearAllOutputs)
+- **Added:** 2026-12-30
+- **Wiki:** doesn't mention it
+- **Actual:** `"onuser1"` clears nothing and doesn't error, although `Entity:Input` and `Entity:SetKeyValue` ignore case.
+- **Proof:** `classes/entity/ClearAllOutputs.lua`: "Clears nothing when the case of the name is wrong"
+
+### Entity:SetKeyValue: origin doesn't move a prop
+- **Page:** [Entity:SetKeyValue](https://wiki.facepunch.com/gmod/Entity:SetKeyValue)
+- **Added:** 2026-12-30
+- **Wiki:** doesn't mention it
+- **Actual:** after a prop has spawned, `origin` moves the entity but not its physics object. The entity goes back to the physics object a moment later, or once the physics object wakes up if it's asleep. Use `Entity:SetPos`.
+- **Proof:** `classes/entity/SetKeyValue.lua`: "Only moves an awake prop for a moment with origin, because its physics object stays behind", "Moves a sleeping prop away from its physics object with origin until it wakes up"
+
+### ENTITY:KeyValue: returning true doesn't suppress the key value
+- **Page:** [ENTITY:KeyValue](https://wiki.facepunch.com/gmod/ENTITY:KeyValue)
+- **Added:** 2026-12-30
+- **Wiki:** "Return true to suppress this KeyValue or return false or nothing to apply this key value."
+- **Actual:** the key value is applied either way when it comes from `Entity:SetKeyValue`. With a hook that returns `true`, `renderamt` still changes the alpha of the entity.
+- **Proof:** `classes/entity/SetKeyValue.lua`: "Still changes the entity when ENT:KeyValue returns true"
+
+### Entity:SetSaveValue: most fields that hold an entity can't be set
+- **Page:** [Entity:SetSaveValue](https://wiki.facepunch.com/gmod/Entity:SetSaveValue)
+- **Added:** 2026-12-30
+- **Wiki:** "Value to set", with the type `any`
+- **Actual:** it returns `false` and changes nothing for fields like `m_hOwnerEntity`, `m_hTargetEnt` and `m_hPhysicsAttacker`. Only a few can be set, such as `m_hDamageFilter`, `m_hFilter` and `m_hEnemyFilter`. Check the return value.
+- **Proof:** `classes/entity/SetSaveValue.lua`: "Returns false and changes nothing for the owner of an entity", "Can set an entity as the damage filter". The other fields were checked by hand
+
+### Entity:SetSaveValue, Entity:GetInternalVariable: angles are vectors, and times are relative
+- **Page:** [Entity:SetSaveValue](https://wiki.facepunch.com/gmod/Entity:SetSaveValue), [Entity:GetInternalVariable](https://wiki.facepunch.com/gmod/Entity:GetInternalVariable)
+- **Added:** 2026-12-30
+- **Wiki:** doesn't mention it
+- **Actual:** a field like `m_angRotation` reads as a `Vector`, and setting it to an `Angle` errors with `bad argument #2 to 'SetSaveValue' (Vector expected, got userdata)`. Setting it to a `Vector` returns `true`, but only `Entity:GetLocalAngles` changes and `Entity:GetAngles` doesn't, so use `Entity:SetAngles`. Fields that hold a time are relative to `CurTime()`, so set them to `10` for 10 seconds from now.
+- **Proof:** `classes/entity/SetSaveValue.lua`: "Errors when an angle is given for m_angRotation instead of a vector", "Changes the result of GetLocalAngles for m_angRotation, but not of GetAngles", "Takes times relative to the current time", `classes/entity/GetInternalVariable.lua`: "Returns angles as a vector", "Returns times relative to the current time, so a time that was never set is negative"
+
+## Entity use, thinking and removal
+
+The entries in this section were only seen on `x86-64` so far.
+
+### Entity:Use: the caller defaults to the activator
+- **Page:** [Entity:Use](https://wiki.facepunch.com/gmod/Entity:Use(function))
+- **Added:** 2026-12-30
+- **Wiki:** the default for `caller` is "NULL"
+- **Actual:** without a caller, `ENTITY:Use` gets the activator as its caller.
+- **Proof:** `classes/entity/Use.lua`: "Uses the activator as the caller without one, with USE_ON and a value of 0"
+
+### Entity:Use: skips GM:PlayerUse and the use type
+- **Page:** [Entity:Use](https://wiki.facepunch.com/gmod/Entity:Use(function))
+- **Added:** 2026-12-30
+- **Wiki:** "Simulates a `+use` action on an entity."
+- **Actual:** `GM:PlayerUse` doesn't run, so a hook that returns `false` can't stop it. `ENTITY:Use` runs for every call, even with `SIMPLE_USE`.
+- **Proof:** `classes/entity/Use.lua`: "Can't be stopped with GM:PlayerUse", "Runs ENT:Use every time, even with SIMPLE_USE"
+
+### Enums/_USE: DIRECTIONAL_USE stops ENTITY:Use from running
+- **Page:** [Enums/_USE](https://wiki.facepunch.com/gmod/Enums/_USE)
+- **Added:** 2026-12-30
+- **Wiki:** "Like a wheel turning."
+- **Actual:** `ENTITY:Use` never runs when a player presses, holds or releases their use key.
+- **Proof:** `classes/entity/SetUseType.lua`: "Never runs ENT:Use for a normal key press with DIRECTIONAL_USE"
+
+### Entity:NextThink: the time isn't relative, and 0 stops the entity from thinking
+- **Page:** [Entity:NextThink](https://wiki.facepunch.com/gmod/Entity:NextThink)
+- **Added:** 2026-12-30
+- **Wiki:** "The timestamp, relative to Global.CurTime, when the next think should occur."
+- **Actual:** it takes a time like `CurTime() + 1`. A time that already passed runs `ENTITY:Think` on the next tick, but `0` and `-1` stop it from running at all.
+- **Proof:** `classes/entity/NextThink.lua`: "Decides when ENT:Think runs next when it's called from outside", "Runs ENT:Think on the next tick for a time that already passed", "Stops ENT:Think from running for -1 and 0"
+
+### Entity:CallOnRemove: errors don't stop other EntityRemoved hooks
+- **Page:** [Entity:CallOnRemove](https://wiki.facepunch.com/gmod/Entity:CallOnRemove)
+- **Added:** 2026-12-30
+- **Wiki:** "An error being thrown inside `removeFunc` will stop other `EntityRemoved` hooks from executing."
+- **Actual:** the error is printed, and the other functions and `GM:EntityRemoved` hooks still run.
+- **Proof:** `classes/entity/CallOnRemove.lua`: "Keeps running the other functions and EntityRemoved hooks when each function throws an error"
+
+### Entity:DeleteOnRemove: doesn't remove players
+- **Page:** [Entity:DeleteOnRemove](https://wiki.facepunch.com/gmod/Entity:DeleteOnRemove)
+- **Added:** 2026-12-30
+- **Wiki:** "Whenever the entity is removed, entityToRemove will be removed also."
+- **Actual:** a player stays on the server, and nothing errors.
+- **Proof:** `classes/entity/DeleteOnRemove.lua`: "Does not remove players"
+
+### Entity:DontDeleteOnRemove: only undoes one call
+- **Page:** [Entity:DontDeleteOnRemove](https://wiki.facepunch.com/gmod/Entity:DontDeleteOnRemove)
+- **Added:** 2026-12-30
+- **Wiki:** "This removes the argument entity from an ent's list of entities to 'delete on remove'"
+- **Actual:** an entity that was given to `Entity:DeleteOnRemove` twice is on the list twice, and is still removed after one call.
+- **Proof:** `classes/entity/DontDeleteOnRemove.lua`: "Only undoes one DeleteOnRemove at a time"
+
+### Entity:Ignite: the length isn't exact, and can't be extended
+- **Page:** [Entity:Ignite](https://wiki.facepunch.com/gmod/Entity:Ignite)
+- **Added:** 2026-12-30
+- **Wiki:** "How long to keep the entity ignited, in seconds."
+- **Actual:** the fire lasts about half a second longer, so a length of `0` still burns for about 0.6 seconds. Igniting an entity that's already on fire doesn't change how long it burns. Call `Entity:Extinguish` first.
+- **Proof:** `classes/entity/Ignite.lua`: "Burns for longer than the given length, even when it's 0", "Does not burn for longer when it's ignited again", "Burns for longer when it's extinguished before it's ignited again"
+
+### Entity:Ignite: the radius reaches half as far, and doesn't ignite players
+- **Page:** [Entity:Ignite](https://wiki.facepunch.com/gmod/Entity:Ignite)
+- **Added:** 2026-12-30
+- **Wiki:** "The radius of the ignition, will ignite everything around the entity that is in this radius."
+- **Actual:** the fire only reaches things within half of the radius. With a radius of `200`, a crate 90 units away is hurt and catches fire, and nothing happens to one 110 units away. Players in reach are hurt but don't catch fire.
+- **Proof:** `classes/entity/Ignite.lua`: "Only hurts and ignites things within half of the radius", "Hurts a player in the radius without setting them on fire"
+
+### Entity:AddGesture: returns -1 when the model doesn't have the activity
+- **Page:** [Entity:AddGesture](https://wiki.facepunch.com/gmod/Entity:AddGesture)
+- **Added:** 2026-12-30
+- **Wiki:** "Layer ID of the started gesture, used to manipulate the played gesture by other functions."
+- **Actual:** nothing is played and `-1` is returned when the model has no animation for the activity. Check for it before using the ID.
+- **Proof:** `classes/entity/AddGesture.lua`: "Returns -1 when the model doesn't have the activity"
+
+### Structures/Bullet: the inflictor defaults to the shooter
+- **Page:** [Structures/Bullet](https://wiki.facepunch.com/gmod/Structures/Bullet)
+- **Added:** 2026-12-30
+- **Wiki:** the default for `Inflictor` is "NULL"
+- **Actual:** without one, the inflictor in `GM:EntityTakeDamage` is the entity that `Entity:FireBullets` was called on.
+- **Proof:** `classes/entity/FireBullets.lua`: "Hurts what it hits right away, with 1 damage by default"
+
+## Entity networking
+
+The entries in this section were only seen on `x86-64` so far.
+
+### Entity:NetworkVar, Entity:NetworkVarElement: KeyName doesn't work with SetKeyValue on its own
+- **Page:** [Entity:NetworkVar](https://wiki.facepunch.com/gmod/Entity:NetworkVar), [Entity:NetworkVarElement](https://wiki.facepunch.com/gmod/Entity:NetworkVarElement)
+- **Added:** 2026-12-30
+- **Wiki:** "Allows the NetworkVar to be set using Entity:SetKeyValue."
+- **Actual:** `Entity:SetKeyValue` leaves the variable at its old value, unless the entity passes the key to `SetNetworkKeyValue` in `ENTITY:KeyValue`.
+- **Proof:** `classes/entity/NetworkVar.lua`: "Does not let SetKeyValue change a variable with a KeyName on its own", "Lets SetKeyValue change a variable when ENT:KeyValue calls SetNetworkKeyValue", `classes/entity/NetworkVarElement.lua`: "Lets SetKeyValue change one number by its KeyName, but only when ENT:KeyValue calls SetNetworkKeyValue"
+
+```lua
+function ENT:KeyValue( key, value )
+    self:SetNetworkKeyValue( key, value )
+end
+```
+
+### Entity:NetworkVarElement: automatic slots use a whole vector for each number
+- **Page:** [Entity:NetworkVarElement](https://wiki.facepunch.com/gmod/Entity:NetworkVarElement)
+- **Added:** 2026-12-30
+- **Wiki:** "This can be omitted entirely (arguments will shift) and it will use the next available slot."
+- **Actual:** each call takes a new `Vector` or `Angle`, so `x` and `y` end up in two different vectors. Numbers only share one when they're given the same slot.
+- **Proof:** `classes/entity/NetworkVarElement.lua`: "Uses up a whole vector for each number without a slot", "Keeps several numbers in one vector"
+
+### Entity:NetworkVarNotify: never runs for NetworkVarElement
+- **Page:** [Entity:NetworkVarNotify](https://wiki.facepunch.com/gmod/Entity:NetworkVarNotify)
+- **Added:** 2026-12-30
+- **Wiki:** "Creates a callback that will execute when the given network variable changes - that is, when the `Set<name>()` function is run."
+- **Actual:** the callback is accepted for a variable from `Entity:NetworkVarElement`, but it never runs.
+- **Proof:** `classes/entity/NetworkVarNotify.lua`: "Never runs for a variable from NetworkVarElement"
+
+### Entity:SetNW2VarProxy: the key is case-sensitive
+- **Page:** [Entity:SetNW2VarProxy](https://wiki.facepunch.com/gmod/Entity:SetNW2VarProxy)
+- **Added:** 2026-12-30
+- **Wiki:** doesn't mention it
+- **Actual:** a function for `"Amount"` doesn't run for `Entity:SetNW2Int( "amount", 5 )`. `Entity:SetNWVarProxy` ignores case, so code that's changed from NW to NW2 can stop working.
+- **Proof:** `classes/entity/SetNW2VarProxy.lua`: "Does not run for other keys, or for its own key in another case", `classes/entity/SetNWVarProxy.lua`: "Does not run for other keys, but runs for its own key in any case"
+
+### Entity:SetNW2VarProxy: runs before the value changes
+- **Page:** [Entity:SetNW2VarProxy](https://wiki.facepunch.com/gmod/Entity:SetNW2VarProxy)
+- **Added:** 2026-12-30
+- **Wiki:** "Sets a function to be called when the NW2Var changes."
+- **Actual:** `Entity:GetNW2Int` still returns the old value inside of the function, and a value that the function sets for the same key is overwritten. `Entity:SetNWVarProxy` runs after the change.
+- **Proof:** `classes/entity/SetNW2VarProxy.lua`: "Runs before the value changes, unlike SetNWVarProxy", "Overwrites a value that the callback sets for the same key", `classes/entity/SetNWVarProxy.lua`: "Runs after the value changed, unlike SetNW2VarProxy"
+
+## player
+
+The entries in this section were only seen on `x86-64` so far.
+
+### player.CreateNextBot: the bot holds IN_DUCK and crouches
+- **Page:** [player.CreateNextBot](https://wiki.facepunch.com/gmod/player.CreateNextBot)
+- **Added:** 2026-12-30
+- **Wiki:** "Similar to the serverside command "bot", this function creates a new Player bot with the given name." It doesn't mention crouching.
+- **Actual:** every command from the bot has `IN_DUCK` set, so a new bot crouches and is 36 units tall instead of 72. It stands after `Player:Spawn` while the key is still held, and crouches again the next time the key goes from released to held. Clearing the buttons in `GM:StartCommand` keeps it standing. Bots from the `bot` command hold no keys and stand.
+- **Proof:** `libraries/player/CreateNextBot.lua`: "Makes a bot that holds IN_DUCK in every command and crouches", "Makes a bot that only stands while GM:StartCommand clears its buttons", "Makes a bot that stands after Spawn, although it still holds IN_DUCK", "Differs from the bot command, whose bots hold no keys and stand"
+
+```lua
+local bot = player.CreateNextBot( "Test" )
+
+timer.Simple( 1, function()
+    print( bot:Crouching() ) --> true
+end )
+```
+
+### player.CreateNextBot: the number goes in front of a name that's already used
+- **Page:** [player.CreateNextBot](https://wiki.facepunch.com/gmod/player.CreateNextBot)
+- **Added:** 2026-12-30
+- **Wiki:** "using an already existing name will append brackets at the end of it with a number pertaining it. Example: "Bot name test", "Bot name test(1)"."
+- **Actual:** the second bot is named `(1)Bot name test`. The number is added a tick later, so `Player:Nick` still returns the name without it right after the call.
+- **Proof:** `libraries/player/CreateNextBot.lua`: "Puts a number in front of a name that's already used, but not right away"
+
+```lua
+player.CreateNextBot( "Test" )
+local bot = player.CreateNextBot( "Test" )
+print( bot:Nick() ) --> Test
+
+timer.Simple( 1, function()
+    print( bot:Nick() ) --> (1)Test
+end )
+```
+
 ## idk where you'd document this in the wiki
 
 ### Bones stay behind for up to 0.1 seconds after an entity moves
