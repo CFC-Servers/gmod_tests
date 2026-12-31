@@ -55,7 +55,7 @@ return WithEntityTools( {
         },
 
         {
-            name = "Only undoes one DeleteOnRemove at a time",
+            name = "Still removes an entity that was added twice in a row",
             async = true,
             coroutine = true,
             func = function( state )
@@ -65,6 +65,60 @@ return WithEntityTools( {
 
                 WaitForTicks( 3 )
                 expect( state.attachment ).to.beInvalid()
+
+                done()
+            end
+        },
+
+        {
+            name = "Only keeps an entity that was added four times in a row after three calls",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                for _ = 1, 3 do
+                    state.owner:DeleteOnRemove( state.attachment )
+                end
+
+                local owner = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+                local removed = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+                for _ = 1, 4 do
+                    owner:DeleteOnRemove( removed )
+                end
+
+                for _ = 1, 3 do
+                    state.owner:DontDeleteOnRemove( state.attachment )
+                end
+
+                for _ = 1, 2 do
+                    owner:DontDeleteOnRemove( removed )
+                end
+
+                state.owner:Remove()
+                owner:Remove()
+
+                WaitForTicks( 3 )
+                expect( state.attachment ).to.beValid()
+                expect( removed ).to.beInvalid()
+
+                done()
+            end
+        },
+
+        {
+            name = "Keeps an entity that was added twice with another one in between",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local other = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+                state.owner:DeleteOnRemove( other )
+                state.owner:DeleteOnRemove( state.attachment )
+
+                state.owner:DontDeleteOnRemove( state.attachment )
+                state.owner:Remove()
+
+                WaitForTicks( 3 )
+                expect( state.attachment ).to.beValid()
+                expect( other ).to.beInvalid()
 
                 done()
             end

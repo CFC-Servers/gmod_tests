@@ -41,7 +41,21 @@ return {
         },
 
         {
-            name = "Duplicates parts of the string for indices at or below zero",
+            name = "Counts from the end of the string for an index of -2 or below",
+            func = function()
+                local middle = string.SetChar( "abc", -2, "z" )
+                expect( middle ).to.equal( "azc" )
+
+                local first = string.SetChar( "abc", -3, "z" )
+                expect( first ).to.equal( "zbc" )
+
+                local pastTheStart = string.SetChar( "abc", -4, "z" )
+                expect( pastTheStart ).to.equal( "zabc" )
+            end
+        },
+
+        {
+            name = "Duplicates parts of the string for an index of 0 or -1",
             func = function()
                 local doubled = string.SetChar( "abc", 0, "z" )
                 expect( doubled ).to.equal( "abczabc" )

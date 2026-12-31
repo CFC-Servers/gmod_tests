@@ -31,6 +31,29 @@ return WithTestEntity( {
         },
 
         {
+            name = "Returns a spin at the center of mass of a moving object",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+
+                physObj:EnableGravity( false )
+                physObj:EnableCollisions( false )
+                physObj:EnableDrag( false )
+                physObj:SetInertia( Vector( 1, 1, 1 ) )
+                physObj:SetVelocity( Vector( 1000, 0, 0 ) )
+
+                WaitForTicks( 5 )
+
+                local center = physObj:LocalToWorld( physObj:GetMassCenter() )
+                local _, spin = physObj:CalculateVelocityOffset( Vector( 0, 0, 300 ), center )
+                expect( spin:Length() ).to.beGreaterThan( 10 )
+
+                done()
+            end
+        },
+
+        {
             name = "Returns the same change that ApplyForceOffset makes",
             func = function( state )
                 local physObj = state.ent:GetPhysicsObject()

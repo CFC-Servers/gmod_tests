@@ -98,16 +98,40 @@ return WithEntityTools( {
         },
 
         {
-            name = "Silently ignores every point after a value that isn't a vector",
+            name = "Prints an error but still ignores every point after a value that isn't a vector",
             func = function( state )
+                local errors = {}
+                hook.Add( "OnLuaError", "gmod_tests", function( message )
+                    table.insert( errors, message )
+                end )
+
                 local points = table.Copy( cube )
                 table.insert( points, 8, "not a vector" )
 
                 local success = state.cube:PhysicsInitConvex( points )
                 expect( success ).to.beTrue()
+                expect( errors ).to.deepEqual( { "GetTableMember: Invalid type string, expecting vector" } )
 
                 local volumeWithoutLastCorner = 8000 * 5 / 6
                 expect( state.cube:GetPhysicsObject():GetVolume() ).to.aboutEqual( volumeWithoutLastCorner, 1 )
+            end
+        },
+
+        {
+            name = "Ignores every point after a nil without an error",
+            func = function( state )
+                local errors = {}
+                hook.Add( "OnLuaError", "gmod_tests", function( message )
+                    table.insert( errors, message )
+                end )
+
+                local points = table.Copy( cube )
+                points[7] = nil
+
+                local success = state.cube:PhysicsInitConvex( points )
+                expect( success ).to.beTrue()
+                expect( errors ).to.deepEqual( {} )
+                expect( state.cube:GetPhysicsObject():GetVolume() ).to.aboutEqual( 4000, 1 )
             end
         },
 

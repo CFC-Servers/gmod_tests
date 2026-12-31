@@ -117,6 +117,30 @@ return WithEntityTools( {
         },
 
         {
+            name = "Is too late after Activate, because that removes a constraint without physics objects",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                state.weld:Spawn()
+                expect( state.weld:IsMarkedForDeletion() ).to.beFalse()
+
+                state.weld:Activate()
+                expect( state.weld:IsMarkedForDeletion() ).to.beTrue()
+
+                WaitForTicks( 2 )
+                expect( state.weld ).to.beInvalid()
+
+                local subject = function()
+                    state.weld:SetPhysConstraintObjects( state.anchor:GetPhysicsObject(), state.weight:GetPhysicsObject() )
+                end
+
+                expect( subject ).to.errWith( "Tried to use a NULL entity!" )
+
+                done()
+            end
+        },
+
+        {
             name = "Does nothing on an entity that isn't a constraint",
             func = function( state )
                 local anchorPhys = state.anchor:GetPhysicsObject()

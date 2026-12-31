@@ -93,6 +93,32 @@ return WithEntityTools( {
         },
 
         {
+            name = "Ignores the angles of the entity in traces until its solid type is SOLID_VPHYSICS",
+            func = function( state )
+                state.box:SetAngles( Angle( 0, 90, 0 ) )
+                state.box:PhysicsInitBox( Vector( -40, -5, -5 ), Vector( 40, 5, 5 ), "metal" )
+                state.box:EnableCustomCollisions()
+
+                local throughUnrotatedBox = {
+                    start = Vector( 30, 0, 1100 ),
+                    endpos = Vector( 30, 0, 900 )
+                }
+
+                local throughRotatedBox = {
+                    start = Vector( 0, 30, 1100 ),
+                    endpos = Vector( 0, 30, 900 )
+                }
+
+                expect( util.TraceLine( throughUnrotatedBox ).Entity ).to.equal( state.box )
+                expect( util.TraceLine( throughRotatedBox ).Hit ).to.beFalse()
+
+                state.box:SetSolid( SOLID_VPHYSICS )
+                expect( util.TraceLine( throughUnrotatedBox ).Hit ).to.beFalse()
+                expect( util.TraceLine( throughRotatedBox ).Entity ).to.equal( state.box )
+            end
+        },
+
+        {
             name = "Changes what hull traces hit right away",
             func = function( state )
                 state.box:PhysicsInitBox( Vector( -40, -40, 0 ), Vector( 40, 40, 10 ), "metal" )

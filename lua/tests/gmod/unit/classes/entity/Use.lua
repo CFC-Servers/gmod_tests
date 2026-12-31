@@ -66,6 +66,14 @@ return WithBotTestTools( WithEntityTools( {
         },
 
         {
+            name = "Uses the activator as the caller when it's given NULL",
+            func = function( state )
+                state.button:Use( state.crate, NULL )
+                expect( state.button.uses[1].caller ).to.equal( state.crate )
+            end
+        },
+
+        {
             name = "Accepts an activator that isn't a player",
             func = function( state )
                 state.button:Use( state.crate )
@@ -74,13 +82,18 @@ return WithBotTestTools( WithEntityTools( {
         },
 
         {
-            name = "Runs ENT:Use every time, even with SIMPLE_USE",
+            name = "Runs ENT:Use every time, whatever the use type is",
             func = function( state )
-                state.button:SetUseType( SIMPLE_USE )
-                state.button:Use( state.crate )
-                state.button:Use( state.crate )
+                local useTypes = { CONTINUOUS_USE, ONOFF_USE, DIRECTIONAL_USE, SIMPLE_USE }
 
-                expect( #state.button.uses ).to.equal( 2 )
+                for _, useType in ipairs( useTypes ) do
+                    state.button.uses = {}
+                    state.button:SetUseType( useType )
+                    state.button:Use( state.crate )
+                    state.button:Use( state.crate )
+
+                    expect( #state.button.uses ).to.equal( 2 )
+                end
             end
         },
 

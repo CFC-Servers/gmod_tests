@@ -151,6 +151,17 @@ return WithEntityTools( {
 
                 expect( subject ).to.errWith( "bad argument #2 to 'AddCallback' (function expected, got string)" )
             end
+        },
+
+        {
+            name = "Errors when the callback isn't a function, even for a hook that doesn't exist",
+            func = function( state )
+                local subject = function()
+                    state.oilDrum:AddCallback( "NotAHook", "not a function" )
+                end
+
+                expect( subject ).to.errWith( "bad argument #2 to 'AddCallback' (function expected, got string)" )
+            end
         }
     }
 } )

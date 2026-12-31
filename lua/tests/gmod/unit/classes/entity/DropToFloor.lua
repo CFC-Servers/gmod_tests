@@ -115,6 +115,30 @@ return WithEntityTools( {
         },
 
         {
+            name = "Sinks a prop on its side halfway into the floor",
+            func = function( state )
+                local oilDrum = state.addOilDrum( 90, "90 0 0" )
+
+                oilDrum:DropToFloor()
+
+                local lowestPoint = oilDrum:WorldSpaceAABB()
+                expect( lowestPoint.z - state.floorHeight ).to.aboutEqual( -14, 1 )
+            end
+        },
+
+        {
+            name = "Does not move an entity that starts inside of another one",
+            func = function( state )
+                state.addTable()
+                local oilDrum = state.addOilDrum( 20 )
+
+                oilDrum:DropToFloor()
+                expect( oilDrum:GetPos().z - state.floorHeight ).to.aboutEqual( 20, 0.01 )
+                expect( oilDrum:GetGroundEntity() ).to.equal( NULL )
+            end
+        },
+
+        {
             name = "Looks for the floor up to 256 units below by default",
             when = not TestMap.IsRunningTestMap(), -- The rooms of gm_glua_tests aren't tall enough
             func = function( state )

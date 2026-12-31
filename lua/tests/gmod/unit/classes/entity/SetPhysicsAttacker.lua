@@ -68,6 +68,20 @@ return WithDamageTools( {
         },
 
         {
+            name = "Adds the time limit of GetPhysicsAttacker, which is 1 second by default",
+            func = function( state )
+                state.oilDrum:SetPhysicsAttacker( state.attacker )
+
+                state.oilDrum:SetSaveValue( "m_flLastPhysicsInfluenceTime", -0.5 )
+                expect( state.oilDrum:GetPhysicsAttacker( 0 ) ).to.equal( NULL )
+                expect( state.oilDrum:GetPhysicsAttacker() ).to.equal( state.attacker )
+
+                state.oilDrum:SetSaveValue( "m_flLastPhysicsInfluenceTime", -1.5 )
+                expect( state.oilDrum:GetPhysicsAttacker() ).to.equal( NULL )
+            end
+        },
+
+        {
             name = "Still has the attacker after a short time limit",
             async = true,
             coroutine = true,

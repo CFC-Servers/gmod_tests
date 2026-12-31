@@ -64,6 +64,9 @@ return {
 
                 local classNotApplied = string.Trim( "aahiaa", "[ab]" )
                 expect( classNotApplied ).to.equal( "aahiaa" )
+
+                local whitespaceNotApplied = string.Trim( "  hi  ", "%s" )
+                expect( whitespaceNotApplied ).to.equal( "  hi  " )
             end
         },
 
@@ -83,6 +86,14 @@ return {
 
                 local missingEnd = string.Trim( "you hi", "you" )
                 expect( missingEnd ).to.equal( "you hi" )
+            end
+        },
+
+        {
+            name = "Trims a multi-character argument that is missing its last character",
+            func = function()
+                local trimmed = string.Trim( "yo hi yo", "you" )
+                expect( trimmed ).to.equal( " hi " )
             end
         },
 

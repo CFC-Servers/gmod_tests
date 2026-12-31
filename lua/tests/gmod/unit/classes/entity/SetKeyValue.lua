@@ -14,6 +14,17 @@ return WithEntityTools( {
                 return true
             end
         }, "gmod_tests_set_key_value" )
+
+        weapons.Register( {
+            Base = "weapon_base",
+
+            KeyValue = function( self, key, value )
+                self.keyValues = self.keyValues or {}
+                self.keyValues[key] = value
+
+                return true
+            end
+        }, "gmod_tests_set_key_value_weapon" )
     end,
 
     beforeEach = function( state )
@@ -128,6 +139,48 @@ return WithEntityTools( {
         },
 
         {
+            name = "Only turns an awake prop for a moment with angles, because its physics object stays behind",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local physObj = state.oilDrum:GetPhysicsObject()
+                physObj:EnableMotion( true )
+                physObj:EnableGravity( false )
+                physObj:Wake()
+
+                state.oilDrum:SetKeyValue( "angles", "0 90 0" )
+                expect( state.oilDrum:GetAngles().y ).to.aboutEqual( 90, 0.01 )
+                expect( physObj:GetAngles().y ).to.aboutEqual( 0, 0.01 )
+
+                WaitForTicks( 5 )
+                expect( state.oilDrum:GetAngles().y ).to.aboutEqual( 0, 1 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Leaves the physics object of a prop_dynamic behind with origin, where props still land on it",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local barrel = state.addEntity( "prop_dynamic", "models/props_c17/oildrum001.mdl", { origin = "0 300 1000", solid = "6" } )
+                barrel:SetKeyValue( "origin", "500 300 1000" )
+
+                local box = MakePhysicsBox( Vector( 0, 300, 1060 ), Vector( 5, 5, 5 ), "metal" )
+                table.insert( state.addedEntities, box )
+                box:GetPhysicsObject():Wake()
+
+                WaitForTicks( 60 )
+                expect( barrel:GetPos().x ).to.equal( 500 )
+                expect( barrel:GetPhysicsObject():GetPos().x ).to.aboutEqual( 0, 1 )
+                expect( box:GetPos().z ).to.aboutEqual( 1050, 2 )
+
+                done()
+            end
+        },
+
+        {
             name = "Passes the key and the value as text to ENT:KeyValue",
             func = function( state )
                 local receiver = state.addEntity( "gmod_tests_set_key_value", "models/props_c17/oildrum001.mdl" )
@@ -145,6 +198,17 @@ return WithEntityTools( {
 
                 expect( receiver.keyValues.renderamt ).to.equal( "100" )
                 expect( receiver:GetColor().a ).to.equal( 100 )
+            end
+        },
+
+        {
+            name = "Still changes a weapon when SWEP:KeyValue returns true",
+            func = function( state )
+                local weapon = state.addEntity( "gmod_tests_set_key_value_weapon" )
+                weapon:SetKeyValue( "renderamt", "100" )
+
+                expect( weapon.keyValues.renderamt ).to.equal( "100" )
+                expect( weapon:GetColor().a ).to.equal( 100 )
             end
         },
 

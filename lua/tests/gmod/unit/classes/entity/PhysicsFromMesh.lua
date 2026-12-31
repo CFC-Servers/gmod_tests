@@ -135,6 +135,11 @@ return WithEntityTools( {
         {
             name = "Silently ignores every triangle after a value that isn't a vector",
             func = function( state )
+                local errors = {}
+                hook.Add( "OnLuaError", "gmod_tests", function( message )
+                    table.insert( errors, message )
+                end )
+
                 state.sheet:PhysicsFromMesh( floor )
                 local floorVertexCount = #state.sheet:GetPhysicsObject():GetMesh()
 
@@ -143,6 +148,7 @@ return WithEntityTools( {
 
                 local success = state.sheet:PhysicsFromMesh( vertices )
                 expect( success ).to.beTrue()
+                expect( errors ).to.deepEqual( {} )
                 expect( #state.sheet:GetPhysicsObject():GetMesh() ).to.equal( floorVertexCount / 2 )
             end
         },

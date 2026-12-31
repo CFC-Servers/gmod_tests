@@ -125,6 +125,20 @@ return WithEntityTools( {
         },
 
         {
+            name = "Misses a change to its own value when the key is written in another case",
+            func = function( state )
+                local callCount = 0
+                state.oilDrum:SetNW2VarProxy( "Amount", function()
+                    callCount = callCount + 1
+                end )
+
+                state.oilDrum:SetNW2Int( "amount", 5 )
+                expect( state.oilDrum:GetNW2Int( "Amount" ) ).to.equal( 5 )
+                expect( callCount ).to.equal( 0 )
+            end
+        },
+
+        {
             name = "Does not run for SetNWInt",
             func = function( state )
                 local callCount = 0

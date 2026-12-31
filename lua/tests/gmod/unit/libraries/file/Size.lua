@@ -51,6 +51,17 @@ return WithFileTestTools( {
         },
 
         {
+            name = "Returns nil for names that the game rejects",
+            func = function()
+                local questionMark = file.Size( "?.txt", "DATA" )
+                expect( questionMark ).to.beNil()
+
+                local outside = file.Size( "../garrysmod.ver", "DATA" )
+                expect( outside ).to.beNil()
+            end
+        },
+
+        {
             name = "Handles quotes and parentheses in the file name",
             func = function( state )
                 local path = state.dir .. "/it's (1).txt"

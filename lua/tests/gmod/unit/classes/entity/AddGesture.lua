@@ -161,6 +161,23 @@ return WithBotTestTools( WithEntityTools( {
         },
 
         {
+            name = "Returns -1 when all 15 layers are in use",
+            func = function( state )
+                local wave = state.kleiner:LookupSequence( "gesture_wave" )
+
+                for _ = 1, 14 do
+                    state.kleiner:AddGestureSequence( wave, false )
+                end
+
+                local lastLayer = state.kleiner:AddGesture( ACT_GMOD_GESTURE_BOW, false )
+                expect( lastLayer ).to.equal( 14 )
+
+                local noLayer = state.kleiner:AddGesture( ACT_GMOD_GESTURE_WAVE )
+                expect( noLayer ).to.equal( -1 )
+            end
+        },
+
+        {
             name = "Returns nothing for an entity without animation layers",
             func = function( state )
                 local prop = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )

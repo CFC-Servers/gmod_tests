@@ -102,6 +102,29 @@ return WithEntityTools( {
         },
 
         {
+            name = "Keeps the parts below the detached one attached to it",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local armBone = state.ragdoll:LookupBone( "ValveBiped.Bip01_R_UpperArm" )
+                local armPhysNum = state.ragdoll:TranslateBoneToPhysBone( armBone )
+                local handBone = state.ragdoll:LookupBone( "ValveBiped.Bip01_R_Hand" )
+                local handPhysNum = state.ragdoll:TranslateBoneToPhysBone( handBone )
+
+                state.ragdoll:RemoveInternalConstraint( armPhysNum )
+
+                WaitForTicks( 60 )
+                expect( state.countDetachedParts() ).to.equal( 3 )
+
+                local armPos = state.ragdoll:GetPhysicsObjectNum( armPhysNum ):GetPos()
+                local handPos = state.ragdoll:GetPhysicsObjectNum( handPhysNum ):GetPos()
+                expect( handPos:Distance( armPos ) ).to.beLessThan( 40 )
+
+                done()
+            end
+        },
+
+        {
             name = "Detaches nothing for 0, because the first part has no parent",
             async = true,
             coroutine = true,

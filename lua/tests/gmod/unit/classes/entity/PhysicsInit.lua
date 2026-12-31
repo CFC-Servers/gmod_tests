@@ -48,10 +48,31 @@ return WithEntityTools( {
         {
             name = "Also sets the move type to MOVETYPE_VPHYSICS",
             func = function( state )
-                expect( state.oilDrum:GetMoveType() ).to.equal( MOVETYPE_NONE )
+                state.oilDrum:SetMoveType( MOVETYPE_FLY )
 
                 state.oilDrum:PhysicsInit( SOLID_VPHYSICS )
                 expect( state.oilDrum:GetMoveType() ).to.equal( MOVETYPE_VPHYSICS )
+            end
+        },
+
+        {
+            name = "Keeps the move type for SOLID_NONE",
+            func = function( state )
+                state.oilDrum:SetMoveType( MOVETYPE_FLY )
+
+                state.oilDrum:PhysicsInit( SOLID_NONE )
+                expect( state.oilDrum:GetMoveType() ).to.equal( MOVETYPE_FLY )
+            end
+        },
+
+        {
+            name = "Keeps the move type when it fails",
+            func = function( state )
+                state.oilDrum:SetModel( "models/editor/playerstart.mdl" )
+                state.oilDrum:SetMoveType( MOVETYPE_FLY )
+
+                expect( state.oilDrum:PhysicsInit( SOLID_VPHYSICS ) ).to.beFalse()
+                expect( state.oilDrum:GetMoveType() ).to.equal( MOVETYPE_FLY )
             end
         },
 

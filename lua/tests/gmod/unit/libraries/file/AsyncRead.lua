@@ -146,6 +146,24 @@ return WithFileTestTools( {
         },
 
         {
+            name = "Calls the callback before returning for a missing or empty file, even when sync is true",
+            func = function( state )
+                local emptyPath = state.dir .. "/empty.txt"
+                file.Write( emptyPath, "" )
+
+                for _, path in ipairs( { state.dir .. "/missing.txt", emptyPath } ) do
+                    local called = false
+
+                    file.AsyncRead( path, "DATA", function()
+                        called = true
+                    end, true )
+
+                    expect( called ).to.beTrue()
+                end
+            end
+        },
+
+        {
             name = "Calls the callback with FSASYNC_ERR_FILEOPEN when the search path is unknown",
             async = true,
             timeout = 1,

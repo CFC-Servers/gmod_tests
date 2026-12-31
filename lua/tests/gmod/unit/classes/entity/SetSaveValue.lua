@@ -65,6 +65,24 @@ return WithEntityTools( {
         },
 
         {
+            name = "Returns false and changes nothing for most other fields that hold an entity",
+            func = function( state )
+                local crate = state.addEntity( "prop_physics", "models/props_junk/wood_crate001a.mdl" )
+                local citizen = state.addEntity( "npc_citizen" )
+
+                for _, field in ipairs( { "m_hPhysicsAttacker", "m_hGroundEntity", "m_hLastAttacker" } ) do
+                    expect( state.oilDrum:SetSaveValue( field, crate ) ).to.beFalse()
+                    expect( state.oilDrum:GetInternalVariable( field ) ).to.equal( NULL )
+                end
+
+                for _, field in ipairs( { "m_hEnemy", "m_hTargetEnt", "m_hActiveWeapon" } ) do
+                    expect( citizen:SetSaveValue( field, crate ) ).to.beFalse()
+                    expect( citizen:GetInternalVariable( field ) ).to.equal( NULL )
+                end
+            end
+        },
+
+        {
             name = "Can set an entity as the damage filter",
             func = function( state )
                 local filter = state.addEntity( "filter_activator_name" )
@@ -72,6 +90,24 @@ return WithEntityTools( {
                 local success = state.oilDrum:SetSaveValue( "m_hDamageFilter", filter )
                 expect( success ).to.beTrue()
                 expect( state.oilDrum:GetInternalVariable( "m_hDamageFilter" ) ).to.equal( filter )
+            end
+        },
+
+        {
+            name = "Can set an entity as the filter of an NPC or a trigger",
+            func = function( state )
+                local filter = state.addEntity( "filter_activator_name" )
+                local citizen = state.addEntity( "npc_citizen" )
+                local trigger = state.addEntity( "trigger_multiple" )
+
+                expect( citizen:SetSaveValue( "m_hEnemyFilter", filter ) ).to.beTrue()
+                expect( citizen:GetInternalVariable( "m_hEnemyFilter" ) ).to.equal( filter )
+
+                expect( citizen:SetSaveValue( "m_hSpeechFilter", filter ) ).to.beTrue()
+                expect( citizen:GetInternalVariable( "m_hSpeechFilter" ) ).to.equal( filter )
+
+                expect( trigger:SetSaveValue( "m_hFilter", filter ) ).to.beTrue()
+                expect( trigger:GetInternalVariable( "m_hFilter" ) ).to.equal( filter )
             end
         },
 
@@ -88,6 +124,21 @@ return WithEntityTools( {
 
                 local remaining = state.oilDrum:GetInternalVariable( "m_flLastPhysicsInfluenceTime" )
                 expect( remaining ).to.aboutEqual( setAt + 10 - CurTime(), 0.001 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Does not take m_flMoveDoneTime relative to the current time",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                expect( state.oilDrum:GetInternalVariable( "m_flMoveDoneTime" ) ).to.equal( 0 )
+                state.oilDrum:SetSaveValue( "m_flMoveDoneTime", 10 )
+
+                WaitForTicks( 10 )
+                expect( state.oilDrum:GetInternalVariable( "m_flMoveDoneTime" ) ).to.equal( 10 )
 
                 done()
             end
@@ -118,6 +169,37 @@ return WithEntityTools( {
                 expect( state.oilDrum:GetAngles().y ).to.aboutEqual( 0, 0.01 )
 
                 done()
+            end
+        },
+
+        {
+            name = "Changes the result of GetLocalPos for m_vecOrigin, but not of GetPos",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local success = state.oilDrum:SetSaveValue( "m_vecOrigin", Vector( 500, 0, 1000 ) )
+                expect( success ).to.beTrue()
+
+                WaitForTicks( 10 )
+                expect( state.oilDrum:GetLocalPos().x ).to.equal( 500 )
+                expect( state.oilDrum:GetPos().x ).to.equal( 0 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Moves a child to its new m_vecOrigin once its parent moves",
+            func = function( state )
+                local child = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl", { origin = "100 0 1000" } )
+                child:SetParent( state.oilDrum )
+                expect( child:GetPos().x ).to.equal( 100 )
+
+                child:SetSaveValue( "m_vecOrigin", Vector( 300, 0, 0 ) )
+                expect( child:GetPos().x ).to.equal( 100 )
+
+                state.oilDrum:SetPos( Vector( 0, 0, 1001 ) )
+                expect( child:GetPos().x ).to.equal( 300 )
             end
         },
 

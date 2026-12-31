@@ -240,6 +240,48 @@ return WithEntityTools( {
         },
 
         {
+            name = "Only lets an input change a variable when ENT:AcceptInput calls SetNetworkVarsFromMapInput",
+            func = function( state )
+                local ent = state.addWithVars( function( self )
+                    self:NetworkVar( "Int", 0, "Amount", { KeyName = "amount", Edit = { type = "Int" } } )
+                end )
+
+                ent:Input( "SetAmount", nil, nil, "5" )
+                expect( ent:GetAmount() ).to.equal( 0 )
+
+                ent.AcceptInput = function( self, name, _, _, data )
+                    return self:SetNetworkVarsFromMapInput( name, data )
+                end
+
+                ent:Input( "SetAmount", nil, nil, "5" )
+                expect( ent:GetAmount() ).to.equal( 5 )
+            end
+        },
+
+        {
+            name = "Names the input after the KeyName, and only has one for a variable with Edit",
+            func = function( state )
+                local ent = state.addWithVars( function( self )
+                    self:NetworkVar( "Int", 0, "Price", { KeyName = "cost", Edit = { type = "Int" } } )
+                    self:NetworkVar( "Int", 1, "Amount", { KeyName = "amount" } )
+                end )
+
+                ent.AcceptInput = function( self, name, _, _, data )
+                    return self:SetNetworkVarsFromMapInput( name, data )
+                end
+
+                ent:Input( "SetPrice", nil, nil, "5" )
+                expect( ent:GetPrice() ).to.equal( 0 )
+
+                ent:Input( "SetCost", nil, nil, "5" )
+                expect( ent:GetPrice() ).to.equal( 5 )
+
+                ent:Input( "SetAmount", nil, nil, "5" )
+                expect( ent:GetAmount() ).to.equal( 0 )
+            end
+        },
+
+        {
             name = "Errors when the value has the wrong type",
             func = function( state )
                 local ent = state.addWithVars( function( self )

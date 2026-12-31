@@ -16,7 +16,8 @@ return WithEntityTools( {
         },
 
         {
-            name = "Runs the callback with the entity, key, old value and new value",
+            name = "Runs the callback with the entity, key, old value and new value (since 2026.12.11)",
+            when = VERSION >= 261211,
             func = function( state )
                 state.oilDrum:SetNWInt( "amount", 5 )
 
@@ -31,7 +32,24 @@ return WithEntityTools( {
         },
 
         {
-            name = "Passes nil as the old value when the key was never set",
+            name = "Runs the callback with the new value as the old value (before 2026.12.11)",
+            when = VERSION < 261211,
+            func = function( state )
+                state.oilDrum:SetNWInt( "amount", 5 )
+
+                local received
+                state.oilDrum:SetNWVarProxy( "amount", function( ... )
+                    received = { ... }
+                end )
+
+                state.oilDrum:SetNWInt( "amount", 6 )
+                expect( received ).to.deepEqual( { state.oilDrum, "amount", 6, 6 } )
+            end
+        },
+
+        {
+            name = "Passes nil as the old value when the key was never set (since 2026.12.11)",
+            when = VERSION >= 261211,
             func = function( state )
                 local callCount, oldValue = 0, "unchanged"
                 state.oilDrum:SetNWVarProxy( "amount", function( _, _, old )
@@ -42,6 +60,22 @@ return WithEntityTools( {
                 state.oilDrum:SetNWInt( "amount", 5 )
                 expect( callCount ).to.equal( 1 )
                 expect( oldValue ).to.beNil()
+            end
+        },
+
+        {
+            name = "Passes the new value as the old value when the key was never set (before 2026.12.11)",
+            when = VERSION < 261211,
+            func = function( state )
+                local callCount, oldValue = 0, "unchanged"
+                state.oilDrum:SetNWVarProxy( "amount", function( _, _, old )
+                    callCount = callCount + 1
+                    oldValue = old
+                end )
+
+                state.oilDrum:SetNWInt( "amount", 5 )
+                expect( callCount ).to.equal( 1 )
+                expect( oldValue ).to.equal( 5 )
             end
         },
 

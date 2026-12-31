@@ -138,6 +138,26 @@ return WithBotTestTools( WithEntityTools( WithPhysicsPlatform( {
         },
 
         {
+            name = "Separates touching entities once their collisions are turned off and on again",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                WaitForTicks( 20 )
+                state.box:SetCollisionGroup( COLLISION_GROUP_WORLD )
+
+                local physObj = state.box:GetPhysicsObject()
+                physObj:EnableCollisions( false )
+                physObj:EnableCollisions( true )
+                physObj:Wake()
+
+                WaitForTicks( 40 )
+                expect( state.box:GetPos().z ).to.beLessThan( 1000 )
+
+                done()
+            end
+        },
+
+        {
             name = "Does not hide an entity with COLLISION_GROUP_WORLD from line traces",
             func = function( state )
                 state.platform:SetCollisionGroup( COLLISION_GROUP_WORLD )

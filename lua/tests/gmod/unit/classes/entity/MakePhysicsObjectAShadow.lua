@@ -82,6 +82,21 @@ return WithEntityTools( {
         },
 
         {
+            name = "Keeps the contents, game flags and frozen state",
+            func = function( state )
+                state.physObj:SetContents( CONTENTS_WATER )
+                state.physObj:AddGameFlag( FVPHYSICS_NO_IMPACT_DMG )
+                state.physObj:EnableMotion( false )
+
+                state.oilDrum:MakePhysicsObjectAShadow()
+
+                expect( state.physObj:GetContents() ).to.equal( CONTENTS_WATER )
+                expect( state.physObj:HasGameFlag( FVPHYSICS_NO_IMPACT_DMG ) ).to.beTrue()
+                expect( state.physObj:IsMotionEnabled() ).to.beFalse()
+            end
+        },
+
+        {
             name = "Ignores the velocity of its physics object, even with both arguments",
             async = true,
             coroutine = true,

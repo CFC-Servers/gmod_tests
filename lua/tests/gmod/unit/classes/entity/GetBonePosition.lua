@@ -1,3 +1,13 @@
+local function traceToCenter( ent )
+    local center = ent:WorldSpaceCenter()
+
+    return util.TraceLine( {
+        start = center + Vector( 0, 60, 0 ),
+        endpos = center,
+        ignoreworld = true
+    } ).Entity
+end
+
 --- @type GLuaTest_TestGroup
 return WithEntityTools( {
     groupName = "Entity:GetBonePosition",
@@ -80,6 +90,39 @@ return WithEntityTools( {
 
                 local pos = state.kleiner:GetBonePosition( state.headBone )
                 expect( pos.x ).to.beGreaterThan( 50 )
+            end
+        },
+
+        {
+            name = "Lets line traces miss an entity that just moved (before 2026.12.11)",
+            when = VERSION < 261211,
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local oilDrum = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl", { origin = "0 0 1000" } )
+                oilDrum:GetPhysicsObject():EnableMotion( false )
+                expect( traceToCenter( oilDrum ) ).to.equal( oilDrum )
+
+                oilDrum:SetPos( Vector( 500, 0, 1000 ) )
+                expect( traceToCenter( oilDrum ) ).to.equal( NULL )
+
+                WaitForTicks( 10 )
+                expect( traceToCenter( oilDrum ) ).to.equal( oilDrum )
+
+                done()
+            end
+        },
+
+        {
+            name = "Lets line traces hit an entity that just moved (since 2026.12.11)",
+            when = VERSION >= 261211,
+            func = function( state )
+                local oilDrum = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl", { origin = "0 0 1000" } )
+                oilDrum:GetPhysicsObject():EnableMotion( false )
+                expect( traceToCenter( oilDrum ) ).to.equal( oilDrum )
+
+                oilDrum:SetPos( Vector( 500, 0, 1000 ) )
+                expect( traceToCenter( oilDrum ) ).to.equal( oilDrum )
             end
         },
 

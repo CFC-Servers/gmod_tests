@@ -1,5 +1,5 @@
 --- @type GLuaTest_TestGroup
-return WithEntityTools( {
+return WithBotTestTools( WithEntityTools( {
     groupName = "Entity:FireBullets",
 
     beforeEach = function( state )
@@ -68,6 +68,43 @@ return WithEntityTools( {
                 state.fire( { Attacker = shooter, Inflictor = gun } )
                 expect( state.hits[1].attacker ).to.equal( shooter )
                 expect( state.hits[1].inflictor ).to.equal( gun )
+            end
+        },
+
+        {
+            name = "Passes a NULL inflictor to GM:EntityFireBullets when none is given",
+            func = function( state )
+                local hookInflictor
+                hook.Add( "EntityFireBullets", "gmod_tests", function( _, bulletInfo )
+                    hookInflictor = bulletInfo.Inflictor
+                end )
+
+                state.fire( {} )
+                expect( hookInflictor ).to.equal( NULL )
+                expect( state.hits[1].inflictor ).to.equal( state.turret )
+            end
+        },
+
+        {
+            name = "Uses the player as the inflictor when it's called on the weapon_smg1 they hold, but not on their weapon_shotgun",
+            func = function( state )
+                state.bot = state.addBot()
+                state.bot:Spawn()
+                state.bot:StripWeapons()
+
+                local smg = state.bot:Give( "weapon_smg1" )
+                smg:FireBullets( { Src = Vector( 50, 0, 1010 ), Dir = Vector( 1, 0, 0 ) } )
+                expect( state.hits[1].attacker ).to.equal( smg )
+                expect( state.hits[1].inflictor ).to.equal( state.bot )
+
+                local shotgun = state.bot:Give( "weapon_shotgun" )
+                shotgun:FireBullets( { Src = Vector( 50, 0, 1010 ), Dir = Vector( 1, 0, 0 ) } )
+                expect( state.hits[2].attacker ).to.equal( shotgun )
+                expect( state.hits[2].inflictor ).to.equal( shotgun )
+            end,
+
+            cleanup = function( state )
+                if IsValid( state.bot ) then state.bot:Spawn() end
             end
         },
 
@@ -267,4 +304,4 @@ return WithEntityTools( {
             end
         }
     }
-} )
+} ) )

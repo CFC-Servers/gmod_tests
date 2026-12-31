@@ -148,6 +148,23 @@ return WithFileTestTools( {
         },
 
         {
+            name = "Empties the file and returns true when the contents are a table or a boolean",
+            func = function( state )
+                local path = state.dir .. "/hello.txt"
+
+                for _, invalidContents in ipairs( { {}, true } ) do
+                    file.Write( path, "Hello World" )
+
+                    local success = file.Write( path, invalidContents )
+                    expect( success ).to.beTrue()
+
+                    local contents = file.Read( path, "DATA" )
+                    expect( contents ).to.equal( "" )
+                end
+            end
+        },
+
+        {
             name = "Converts numbers to strings",
             func = function( state )
                 local path = state.dir .. "/hello.txt"

@@ -1,3 +1,21 @@
+local function getTraceHits( ent, filter )
+    local center = ent:WorldSpaceCenter()
+    local traceData = {
+        start = center + Vector( 0, 40, 0 ),
+        endpos = center,
+        filter = filter,
+        ignoreworld = true
+    }
+
+    local line = util.TraceLine( traceData ).Entity
+
+    traceData.mins = Vector( -2, -2, -2 )
+    traceData.maxs = Vector( 2, 2, 2 )
+    local hull = util.TraceHull( traceData ).Entity
+
+    return line, hull
+end
+
 --- @type GLuaTest_TestGroup
 return WithEntityTools( {
     groupName = "Entity:SetParent",
@@ -59,63 +77,80 @@ return WithEntityTools( {
         },
 
         {
-            name = "Leaves a prop solid to traces",
+            name = "Leaves a prop solid to traces when it shares no bone names with its parent",
             async = true,
             coroutine = true,
             func = function( state )
                 state.child:SetParent( state.parent )
                 expect( state.child:IsSolid() ).to.beTrue()
 
-                WaitForTicks( 2 )
-                local center = state.child:WorldSpaceCenter()
-                local trace = util.TraceLine( {
-                    start = center + Vector( 0, 30, 0 ),
-                    endpos = center,
-                    filter = state.parent,
-                    ignoreworld = true
-                } )
-
-                expect( trace.Entity ).to.equal( state.child )
+                WaitForTicks( 10 )
+                local line, hull = getTraceHits( state.child, { state.parent } )
+                expect( line ).to.equal( state.child )
+                expect( hull ).to.equal( state.child )
 
                 done()
             end
         },
 
         {
-            name = "Hides npc_kleiner from line traces, but not from hull traces",
+            name = "Hides a prop from line traces, but not from hull traces, when it shares a bone name with its parent",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local parentDrum = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl", { origin = "400 0 1000" } )
+                parentDrum:GetPhysicsObject():EnableMotion( false )
+
+                state.child:SetParent( parentDrum )
+                expect( state.child:IsSolid() ).to.beTrue()
+
+                WaitForTicks( 10 )
+                local line, hull = getTraceHits( state.child, { state.parent, parentDrum } )
+                expect( line ).to.equal( NULL )
+                expect( hull ).to.equal( state.child )
+
+                local parentBonePos = parentDrum:GetBonePosition( 0 )
+                local childBonePos = state.child:GetBonePosition( 0 )
+                expect( childBonePos:Distance( parentBonePos ) ).to.aboutEqual( 0, 0.01 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Hides npc_kleiner from line traces, but not from hull traces, when its parent has the same bones",
             async = true,
             coroutine = true,
             func = function( state )
                 local npc = state.addEntity( "npc_kleiner", "models/kleiner.mdl", { origin = "200 0 1000" } )
 
-                local function getHits()
-                    local center = npc:WorldSpaceCenter()
-                    local traceData = {
-                        start = center + Vector( 0, 40, 0 ),
-                        endpos = center,
-                        filter = { state.parent, state.child },
-                        ignoreworld = true
-                    }
-
-                    local line = util.TraceLine( traceData ).Entity
-
-                    traceData.mins = Vector( -2, -2, -2 )
-                    traceData.maxs = Vector( 2, 2, 2 )
-                    local hull = util.TraceHull( traceData ).Entity
-
-                    return line, hull
-                end
-
                 WaitForTicks( 5 )
-                local lineBefore, hullBefore = getHits()
+                local lineBefore, hullBefore = getTraceHits( npc, { state.parent, state.child } )
                 expect( lineBefore ).to.equal( npc )
                 expect( hullBefore ).to.equal( npc )
 
                 npc:SetParent( state.parent )
+
                 WaitForTicks( 10 )
-                local lineAfter, hullAfter = getHits()
+                local lineAfter, hullAfter = getTraceHits( npc, { state.parent, state.child } )
                 expect( lineAfter ).to.equal( NULL )
                 expect( hullAfter ).to.equal( npc )
+
+                done()
+            end
+        },
+
+        {
+            name = "Leaves npc_kleiner solid to line traces when it shares no bone names with its parent",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local npc = state.addEntity( "npc_kleiner", "models/kleiner.mdl", { origin = "300 0 1000" } )
+                npc:SetParent( state.child )
+
+                WaitForTicks( 10 )
+                local line = getTraceHits( npc, { state.parent, state.child } )
+                expect( line ).to.equal( npc )
 
                 done()
             end

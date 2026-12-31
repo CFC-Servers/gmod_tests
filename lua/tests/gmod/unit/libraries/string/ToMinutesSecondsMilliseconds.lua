@@ -33,6 +33,14 @@ return {
         },
 
         {
+            name = "Only pads the fraction field to two digits",
+            func = function()
+                local seventy = string.ToMinutesSecondsMilliseconds( 61.0703125 )
+                expect( seventy ).to.equal( "01:01:70" )
+            end
+        },
+
+        {
             name = "Wraps negative times past one hour",
             func = function()
                 local negative = string.ToMinutesSecondsMilliseconds( -90.55 )

@@ -95,6 +95,7 @@ return WithEntityTools( {
             coroutine = true,
             func = function( state )
                 state.relay:ClearAllOutputs( "onuser1" )
+                state.relay:ClearAllOutputs( "onuser*" )
                 state.runOutputs()
 
                 WaitForTicks( 3 )

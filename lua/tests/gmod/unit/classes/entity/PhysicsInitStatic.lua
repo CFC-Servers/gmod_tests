@@ -111,6 +111,28 @@ return WithEntityTools( {
         },
 
         {
+            name = "Follows SetPos with MOVETYPE_FLY, but stays behind when the entity flies by itself",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                state.oilDrum:PhysicsInitStatic( SOLID_VPHYSICS )
+                state.oilDrum:SetMoveType( MOVETYPE_FLY )
+                state.oilDrum:SetPos( Vector( 0, 0, 1200 ) )
+
+                WaitForTicks( 5 )
+                expect( state.oilDrum:GetPhysicsObject():GetPos().z ).to.aboutEqual( 1200, 0.1 )
+
+                state.oilDrum:SetVelocity( Vector( 0, 0, 100 ) )
+
+                WaitForTicks( 40 )
+                expect( state.oilDrum:GetPos().z ).to.beGreaterThan( 1230 )
+                expect( state.oilDrum:GetPhysicsObject():GetPos().z ).to.aboutEqual( 1200, 0.1 )
+
+                done()
+            end
+        },
+
+        {
             name = "Still stops things at its old position after an entity with MOVETYPE_NONE moves",
             async = true,
             coroutine = true,
@@ -161,6 +183,17 @@ return WithEntityTools( {
                 expect( success ).to.beFalse()
                 expect( previous ).to.beInvalid()
                 expect( state.oilDrum:GetPhysicsObject() ).to.beInvalid()
+            end
+        },
+
+        {
+            name = "Doesn't need a physics mesh for SOLID_BBOX",
+            func = function( state )
+                state.oilDrum:SetModel( "models/editor/playerstart.mdl" )
+                local success = state.oilDrum:PhysicsInitStatic( SOLID_BBOX )
+
+                expect( success ).to.beTrue()
+                expect( state.oilDrum:GetPhysicsObject() ).to.beValid()
             end
         },
 

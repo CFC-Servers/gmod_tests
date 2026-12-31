@@ -97,6 +97,37 @@ return WithEntityTools( {
         },
 
         {
+            name = "Leaves traces hitting the model, or nothing after EnableCustomCollisions",
+            func = function( state )
+                state.ball:PhysicsInitSphere( 30 )
+
+                local downwards = {
+                    start = Vector( 0, 0, 1100 ),
+                    endpos = Vector( 0, 0, 900 )
+                }
+
+                local downwardsHull = {
+                    start = Vector( 0, 0, 1100 ),
+                    endpos = Vector( 0, 0, 900 ),
+                    mins = Vector( -1, -1, -1 ),
+                    maxs = Vector( 1, 1, 1 )
+                }
+
+                local lineTrace = util.TraceLine( downwards )
+                expect( lineTrace.Entity ).to.equal( state.ball )
+                expect( lineTrace.HitPos.z ).to.aboutEqual( 1045, 0.5 )
+
+                local hullTrace = util.TraceHull( downwardsHull )
+                expect( hullTrace.Entity ).to.equal( state.ball )
+                expect( hullTrace.HitPos.z ).to.aboutEqual( 1046, 0.5 )
+
+                state.ball:EnableCustomCollisions()
+                expect( util.TraceLine( downwards ).Hit ).to.beFalse()
+                expect( util.TraceHull( downwardsHull ).Hit ).to.beFalse()
+            end
+        },
+
+        {
             name = "Uses the default material without a material",
             func = function( state )
                 state.ball:PhysicsInitSphere( 10 )

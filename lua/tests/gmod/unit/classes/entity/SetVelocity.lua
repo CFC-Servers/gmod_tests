@@ -82,6 +82,29 @@ return WithDamageTools( {
         },
 
         {
+            name = "Replaces an earlier call from the same tick on a flying entity too",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local flying = state.addEntity( "info_target", "models/props_c17/oildrum001.mdl" )
+                flying:SetMoveType( MOVETYPE_FLY )
+
+                flying:SetVelocity( Vector( 100, 0, 0 ) )
+                flying:SetVelocity( Vector( 100, 0, 0 ) )
+
+                WaitForTicks( 3 )
+                expect( flying:GetVelocity().x ).to.aboutEqual( 100, 2 )
+
+                flying:SetVelocity( Vector( 100, 0, 0 ) )
+
+                WaitForTicks( 3 )
+                expect( flying:GetVelocity().x ).to.aboutEqual( 200, 4 )
+
+                done()
+            end
+        },
+
+        {
             name = "Still applies when the player respawns before they next move",
             async = true,
             coroutine = true,

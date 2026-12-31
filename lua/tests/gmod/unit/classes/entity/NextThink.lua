@@ -125,7 +125,7 @@ return WithBotTestTools( WithEntityTools( {
         },
 
         {
-            name = "Stops ENT:Think from running for -1 and 0",
+            name = "Stops ENT:Think from running for -1 and 0 until it's called again",
             async = true,
             coroutine = true,
             func = function( state )
@@ -136,6 +136,13 @@ return WithBotTestTools( WithEntityTools( {
                 WaitForTicks( 40 )
                 expect( neverThinks.thinkCount ).to.equal( 0 )
                 expect( state.thinker.thinkCount ).to.equal( 0 )
+
+                neverThinks:NextThink( CurTime() )
+                state.thinker:NextThink( CurTime() )
+
+                WaitForTicks( 3 )
+                expect( neverThinks.thinkCount ).to.beGreaterThan( 0 )
+                expect( state.thinker.thinkCount ).to.beGreaterThan( 0 )
 
                 done()
             end

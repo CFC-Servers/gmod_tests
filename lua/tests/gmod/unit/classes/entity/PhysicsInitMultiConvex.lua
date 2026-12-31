@@ -145,10 +145,36 @@ return WithEntityTools( {
         },
 
         {
+            name = "Prints an error but still ignores every point of a shape after a value that isn't a vector",
+            func = function( state )
+                local errors = {}
+                hook.Add( "OnLuaError", "gmod_tests", function( message )
+                    table.insert( errors, message )
+                end )
+
+                local brokenCube = table.Copy( leftCube )
+                table.insert( brokenCube, 8, "not a vector" )
+
+                local success = state.cubes:PhysicsInitMultiConvex( { brokenCube, rightCube } )
+                expect( success ).to.beTrue()
+                expect( errors ).to.deepEqual( { "GetTableMember: Invalid type string, expecting vector" } )
+
+                local volumeWithoutLastCorner = 8000 * 5 / 6
+                expect( state.cubes:GetPhysicsObject():GetVolume() ).to.aboutEqual( volumeWithoutLastCorner + 8000, 1 )
+            end
+        },
+
+        {
             name = "Silently ignores every shape after a value that isn't a table",
             func = function( state )
+                local errors = {}
+                hook.Add( "OnLuaError", "gmod_tests", function( message )
+                    table.insert( errors, message )
+                end )
+
                 local success = state.cubes:PhysicsInitMultiConvex( { leftCube, "not a shape", rightCube } )
                 expect( success ).to.beTrue()
+                expect( errors ).to.deepEqual( {} )
                 expect( #state.cubes:GetPhysicsObject():GetMeshConvexes() ).to.equal( 1 )
 
                 local _, boundsMax = state.cubes:GetCollisionBounds()

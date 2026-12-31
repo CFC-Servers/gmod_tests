@@ -170,14 +170,25 @@ Findings go in [WIKI_FINDINGS.md](WIKI_FINDINGS.md), in the same PR as the tests
 - Only record behavior you saw on a real server. Name the branches if they differ.
 - Copy the wiki's exact words, so a later reader can tell whether the page has changed.
 - If the file already covers the problem, update that entry instead of adding another.
+- Decide whether the wiki or the game should change, and search [garrysmod-issues](https://github.com/Facepunch/garrysmod-issues/issues) for existing reports. Include closed ones, and read the comments, because maintainers often explain there whether something is intentional.
+- For a game bug, something the tests can't show, or a difference between branches, link a [glua.dev](https://glua.dev) session that only holds the shortest script that proves it. Use one branch unless the entry is about a difference between branches.
 - If a test case is renamed or its expectation changes, update the entries that cite it.
 
 ### Applying findings
 
-Do this only when asked to work on wiki edits. For each entry:
+Do this only when asked to work on wiki edits. If **Fix** says "Game", the page only needs a short `<bug>` or `<warning>` tag. Link the report if there is one, but don't wait for it if the bug crashes, freezes or loses data. For each entry:
 
 1. Read the page with the gmodwiki MCP server, or at `https://gmodwiki.com/<Page>`.
-2. If the page is already fixed, delete the entry and move on.
-3. Check that the cited cases still pass and still say the same thing.
+2. If the page is already fixed, delete a "Wiki" entry and move on, unless it's waiting for a version to reach every branch. Keep a "Game" entry until the game is fixed and the note is off the page.
+3. Check that the cited cases still say the same thing, and that they passed on every branch in a recent CI run. If the claim has no test, run the **Repro** script again.
 4. Give the maintainer the exact markup, where it goes, and a link to `https://wiki.facepunch.com/gmod/<Page>~edit`. Keep it short and match the page's style, using `<note>`, `<warning>`, `<bug>` and `<page>` where they fit.
-5. Delete the entry once they confirm the edit is live.
+5. Delete a "Wiki" entry once they confirm the edit is live. If it's waiting for a version to reach every branch, keep it until then.
+
+### Reporting game bugs
+
+Do this only when asked to work on game bugs. For each entry whose **Fix** says "Game":
+
+1. Read **Issues**. If an open report already covers the bug, only suggest a comment if the entry adds something, like another affected branch.
+2. Run the **Repro** script again. If the bug is gone from every branch, check the wiki page for a note about it, and delete the entry once there is none.
+3. Give the maintainer a title and body for the report: what happens, what should happen, the branches and versions, the script and the session link. Don't post it yourself.
+4. Once it's filed, add its number to **Issues**, then give the maintainer the tag for the wiki page.

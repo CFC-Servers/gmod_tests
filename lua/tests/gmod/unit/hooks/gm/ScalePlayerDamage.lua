@@ -32,6 +32,33 @@ return WithDamageTools( {
         },
 
         {
+            name = "Runs for explosions",
+            func = function( state )
+                local hookHitGroup, hookDamageType
+
+                hook.Add( "ScalePlayerDamage", "GmodTests", function( _, hitGroup, damageInfo )
+                    hookHitGroup = hitGroup
+                    hookDamageType = damageInfo:GetDamageType()
+                end )
+
+                util.BlastDamage( state.attacker, state.attacker, state.victim:WorldSpaceCenter() + Vector( 50, 0, 0 ), 100, 10 )
+                expect( hookHitGroup ).to.equal( HITGROUP_GENERIC )
+                expect( hookDamageType ).to.equal( DMG_BLAST )
+            end
+        },
+
+        {
+            name = "Does not run for explosions when the player is the inflictor",
+            func = function( state )
+                local calls = state.recordHooks( { "ScalePlayerDamage" } )
+
+                util.BlastDamage( state.victim, state.attacker, state.victim:WorldSpaceCenter() + Vector( 50, 0, 0 ), 100, 10 )
+                expect( state.victim:Health() ).to.beLessThan( 100 )
+                expect( calls ).to.deepEqual( {} )
+            end
+        },
+
+        {
             name = "Does not run for bullet damage from TakeDamageInfo",
             func = function( state )
                 local calls = state.recordHooks( { "ScalePlayerDamage" } )

@@ -75,6 +75,25 @@ return WithEntityTools( {
         },
 
         {
+            name = "Errors for a 33rd number without a slot",
+            func = function( state )
+                local addOneMore
+
+                state.addWithVars( function( self )
+                    for i = 1, 32 do
+                        self:NetworkVarElement( "Vector", "x", "Number" .. i )
+                    end
+
+                    addOneMore = function()
+                        self:NetworkVarElement( "Vector", "x", "Number33" )
+                    end
+                end )
+
+                expect( addOneMore ).to.err()
+            end
+        },
+
+        {
             name = "Keeps numbers in an angle without wrapping them around",
             func = function( state )
                 local ent = state.addWithVars( function( self )

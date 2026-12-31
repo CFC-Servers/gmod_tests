@@ -114,6 +114,24 @@ return WithEntityTools( {
         },
 
         {
+            name = "Does not keep the contents, game flags or frozen state of the previous physics object",
+            func = function( state )
+                state.oilDrum:PhysicsInit( SOLID_VPHYSICS )
+                local previous = state.oilDrum:GetPhysicsObject()
+                previous:SetContents( CONTENTS_WATER )
+                previous:AddGameFlag( FVPHYSICS_NO_IMPACT_DMG )
+                previous:EnableMotion( false )
+
+                state.oilDrum:PhysicsInitShadow()
+
+                local physObj = state.oilDrum:GetPhysicsObject()
+                expect( physObj:GetContents() ).to.equal( CONTENTS_SOLID )
+                expect( physObj:HasGameFlag( FVPHYSICS_NO_IMPACT_DMG ) ).to.beFalse()
+                expect( physObj:IsMotionEnabled() ).to.beTrue()
+            end
+        },
+
+        {
             name = "Has the mass of the model with allowPhysicsMovement, but not a custom mass",
             func = function( state )
                 state.oilDrum:PhysicsInit( SOLID_VPHYSICS )
@@ -195,6 +213,24 @@ return WithEntityTools( {
 
                 WaitForTicks( 5 )
                 expect( state.oilDrum:GetPhysicsObject():GetPos().z ).to.aboutEqual( 1400, 0.1 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Follows an entity with MOVETYPE_FLY that flies by itself",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                state.oilDrum:PhysicsInitShadow()
+                state.oilDrum:SetMoveType( MOVETYPE_FLY )
+                state.oilDrum:SetVelocity( Vector( 0, 0, 100 ) )
+
+                WaitForTicks( 40 )
+                local height = state.oilDrum:GetPos().z
+                expect( height ).to.beGreaterThan( 1030 )
+                expect( state.oilDrum:GetPhysicsObject():GetPos().z ).to.aboutEqual( height, 3 )
 
                 done()
             end
