@@ -116,6 +116,17 @@ return WithFileTestTools( {
         },
 
         {
+            name = "Ignores case in GAME and LUA",
+            func = function()
+                local version = file.Read( "GARRYSMOD.VER", "GAME" )
+                expect( version ).to.beA( "string" )
+
+                local init = file.Read( "INCLUDES/INIT.LUA", "LUA" )
+                expect( init ).to.beA( "string" )
+            end
+        },
+
+        {
             name = "Accepts repeated slashes and backslashes",
             func = function( state )
                 local path = state.dir .. "/hello.txt"

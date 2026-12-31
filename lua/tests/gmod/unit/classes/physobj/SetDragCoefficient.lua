@@ -75,6 +75,52 @@ return WithTestEntity( {
         },
 
         {
+            name = "Doesn't slow a spinning object down with a coefficient of 0 (x86-64)",
+            when = IS_X86_64_BRANCH,
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+
+                physObj:EnableGravity( false )
+                physObj:EnableCollisions( false )
+                physObj:SetDragCoefficient( 0 )
+                physObj:SetVelocity( Vector( 1000, 0, 0 ) )
+                physObj:SetAngleVelocity( Vector( 0, 0, 1000 ) )
+
+                WaitForTicks( 20 )
+
+                local speed = physObj:GetVelocity():Length()
+                expect( speed ).to.aboutEqual( 1000, 1 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Slows a spinning object down even with a coefficient of 0 (base)",
+            when = not IS_X86_64_BRANCH,
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+
+                physObj:EnableGravity( false )
+                physObj:EnableCollisions( false )
+                physObj:SetDragCoefficient( 0 )
+                physObj:SetVelocity( Vector( 1000, 0, 0 ) )
+                physObj:SetAngleVelocity( Vector( 0, 0, 1000 ) )
+
+                WaitForTicks( 20 )
+
+                local speed = physObj:GetVelocity():Length()
+                expect( speed ).to.beBetween( 850, 950 )
+
+                done()
+            end
+        },
+
+        {
             name = "Doesn't speed the object up with a negative coefficient",
             async = true,
             coroutine = true,

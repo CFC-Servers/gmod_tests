@@ -130,6 +130,17 @@ return WithFileTestTools( {
         },
 
         {
+            name = "Returns nil for names that the game rejects",
+            func = function()
+                for _, name in ipairs( { "/*", "./*", "a..b*", "a|b*", "a:b*", "\195\169*" } ) do
+                    local files, folders = file.Find( name, "DATA" )
+                    expect( files ).to.beNil()
+                    expect( folders ).to.beNil()
+                end
+            end
+        },
+
+        {
             name = "Returns the directory itself without a wildcard",
             func = function( state )
                 file.Write( state.dir .. "/b.txt", "" )

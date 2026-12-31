@@ -56,13 +56,23 @@ return WithEntityTools( {
         },
 
         {
-            name = "Updates GetPos when the child's local position is set",
+            name = "Updates GetPos when the child's local position changes",
             func = function( state )
                 state.child:SetMoveParent( state.parent )
                 state.child:SetLocalPos( Vector( 151, 0, 1000 ) )
 
                 local pos = state.child:GetPos()
                 expect( pos:Distance( Vector( 251, 0, 2000 ) ) ).to.aboutEqual( 0, 0.01 )
+            end
+        },
+
+        {
+            name = "Does not update GetPos when the same local position is set again",
+            func = function( state )
+                state.child:SetMoveParent( state.parent )
+                state.child:SetLocalPos( state.child:GetLocalPos() )
+
+                expect( state.child:GetPos() ).to.equal( Vector( 150, 0, 1000 ) )
             end
         },
 

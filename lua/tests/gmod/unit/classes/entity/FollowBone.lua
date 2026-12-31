@@ -54,6 +54,18 @@ return WithEntityTools( {
         },
 
         {
+            name = "Measures its offset from the parent's origin when there's no attachment with the same number",
+            func = function( state )
+                local bone = #state.parent:GetAttachments() + 5
+                state.child:FollowBone( state.parent, bone )
+
+                local offset = state.child:GetLocalPos()
+                expect( offset:Distance( Vector( 50, 0, 0 ) ) ).to.aboutEqual( 0, 0.01 )
+                expect( state.child:GetPos():Distance( Vector( 150, 0, 1000 ) ) ).to.beGreaterThan( 5 )
+            end
+        },
+
+        {
             name = "Makes the position and angles relative to the bone",
             func = function( state )
                 state.child:FollowBone( state.parent, state.headBone )

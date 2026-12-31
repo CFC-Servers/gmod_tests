@@ -121,6 +121,48 @@ return WithDamageTools( {
         },
 
         {
+            name = "Hurts a prop that is the inflictor based on the distance to its center",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local barrel = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
+                barrel:GetPhysicsObject():EnableMotion( false )
+                WaitForTicks( 2 )
+
+                local damage
+
+                hook.Add( "EntityTakeDamage", "GmodTests", function( target, damageInfo )
+                    if target == barrel then damage = damageInfo:GetDamage() end
+                end )
+
+                local origin = barrel:WorldSpaceCenter() + Vector( 50, 0, -1 )
+                util.BlastDamage( barrel, state.attacker, origin, 100, 40 )
+                expect( damage ).to.aboutEqual( 20, 0.01 )
+
+                done()
+            end
+        },
+
+        {
+            name = "Hurts an NPC that is the inflictor based on the distance to its body target",
+            func = function( state )
+                local kleiner = state.addEntity( "npc_kleiner" )
+                local damage
+
+                hook.Add( "EntityTakeDamage", "GmodTests", function( target, damageInfo )
+                    if target == kleiner then damage = damageInfo:GetDamage() end
+                end )
+
+                local origin = kleiner:WorldSpaceCenter() + Vector( 60, 0, 0 )
+                util.BlastDamage( kleiner, state.attacker, origin, 100, 40 )
+
+                local measuredFrom = origin + Vector( 0, 0, 1 )
+                local distance = kleiner:BodyTarget( measuredFrom ):Distance( measuredFrom )
+                expect( damage ).to.aboutEqual( 40 * ( 1 - distance / 100 ), 0.05 )
+            end
+        },
+
+        {
             name = "Deals DMG_BLAST by default",
             func = function( state )
                 util.BlastDamage( state.attacker, state.attacker, state.center, 100, 50 )

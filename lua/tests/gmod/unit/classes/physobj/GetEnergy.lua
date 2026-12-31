@@ -76,6 +76,35 @@ return WithTestEntity( {
         },
 
         {
+            name = "Ignores other velocity changes until the next tick",
+            async = true,
+            coroutine = true,
+            func = function( state )
+                local physObj = state.ent:GetPhysicsObject()
+
+                physObj:EnableGravity( false )
+                physObj:EnableCollisions( false )
+
+                for _, name in ipairs( { "AddVelocity", "ApplyForceCenter", "SetAngleVelocity" } ) do
+                    physObj:SetVelocityInstantaneous( Vector( 0, 0, 0 ) )
+                    physObj:SetAngleVelocityInstantaneous( Vector( 0, 0, 0 ) )
+
+                    physObj[name]( physObj, Vector( 5000, 0, 0 ) )
+
+                    local energyBefore = physObj:GetEnergy()
+                    expect( energyBefore ).to.equal( 0 )
+
+                    WaitForTicks( 3 )
+
+                    local energyAfter = physObj:GetEnergy()
+                    expect( energyAfter ).to.beGreaterThan( 0 )
+                end
+
+                done()
+            end
+        },
+
+        {
             name = "Drops to 0 right after SetVelocity replaces an instantaneous velocity",
             func = function( state )
                 local physObj = state.ent:GetPhysicsObject()

@@ -71,6 +71,17 @@ return {
         },
 
         {
+            name = "Never substitutes placeholders with spaces or dashes",
+            func = function()
+                local spaced = string.Interpolate( "{a b}", { ["a b"] = "x" } )
+                expect( spaced ).to.equal( "{a b}" )
+
+                local dashed = string.Interpolate( "{a-b}", { ["a-b"] = "x" } )
+                expect( dashed ).to.equal( "{a-b}" )
+            end
+        },
+
+        {
             name = "Ignores empty placeholders",
             func = function()
                 local empty = string.Interpolate( "{}", {} )

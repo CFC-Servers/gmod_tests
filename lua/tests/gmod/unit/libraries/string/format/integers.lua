@@ -96,6 +96,48 @@ return {
         },
 
         {
+            name = "Formats integers above 32 bits (x86-64)",
+            when = IS_64BIT_BRANCH,
+            func = function()
+                local viaD = string.format( "%d", 3000000000 )
+                expect( viaD ).to.equal( "3000000000" )
+
+                local viaI = string.format( "%i", 3000000000 )
+                expect( viaI ).to.equal( "3000000000" )
+
+                local unsigned = string.format( "%u", 5000000000 )
+                expect( unsigned ).to.equal( "5000000000" )
+
+                local hex = string.format( "%x", 5000000000 )
+                expect( hex ).to.equal( "12a05f200" )
+
+                local octal = string.format( "%o", 5000000000 )
+                expect( octal ).to.equal( "45201371000" )
+            end
+        },
+
+        {
+            name = "Wraps integers above 32 bits (base)",
+            when = not IS_64BIT_BRANCH,
+            func = function()
+                local viaD = string.format( "%d", 3000000000 )
+                expect( viaD ).to.equal( "-1294967296" )
+
+                local viaI = string.format( "%i", 3000000000 )
+                expect( viaI ).to.equal( "-1294967296" )
+
+                local unsigned = string.format( "%u", 5000000000 )
+                expect( unsigned ).to.equal( "705032704" )
+
+                local hex = string.format( "%x", 5000000000 )
+                expect( hex ).to.equal( "2a05f200" )
+
+                local octal = string.format( "%o", 5000000000 )
+                expect( octal ).to.equal( "5201371000" )
+            end
+        },
+
+        {
             name = "Formats octal with o",
             func = function()
                 local octal = string.format( "%o", 8 )

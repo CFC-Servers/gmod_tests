@@ -1,3 +1,8 @@
+local typesWithoutForce = {
+    DMG_CRUSH, DMG_BURN, DMG_FALL, DMG_PREVENT_PHYSICS_FORCE, DMG_DROWN, DMG_PARALYZE, DMG_NERVEGAS, DMG_POISON,
+    DMG_RADIATION, DMG_DROWNRECOVER, DMG_ACID, DMG_SLOWBURN, DMG_PHYSGUN, DMG_PLASMA
+}
+
 return WithDamageTools( {
     groupName = "CTakeDamageInfo:SetDamageType",
 
@@ -147,28 +152,27 @@ return WithDamageTools( {
                     expect( pushes( damageType ) ).to.beTrue()
                 end
 
-                local withoutForce = {
-                    DMG_GENERIC, DMG_CRUSH, DMG_BURN, DMG_FALL, DMG_PREVENT_PHYSICS_FORCE, DMG_DROWN, DMG_PARALYZE,
-                    DMG_NERVEGAS, DMG_POISON, DMG_RADIATION, DMG_DROWNRECOVER, DMG_ACID, DMG_SLOWBURN, DMG_PHYSGUN,
-                    DMG_PLASMA
-                }
-                for _, damageType in ipairs( withoutForce ) do
+                expect( pushes( DMG_GENERIC ) ).to.beFalse()
+
+                for _, damageType in ipairs( typesWithoutForce ) do
                     expect( pushes( damageType ) ).to.beFalse()
                 end
             end
         },
 
         {
-            name = "Stops the damage force when DMG_PREVENT_PHYSICS_FORCE is added to another type",
+            name = "Stops the damage force when a type without force is added to one with it",
             func = function( state )
                 local barrel = state.addEntity( "prop_physics", "models/props_c17/oildrum001.mdl" )
                 local physObj = barrel:GetPhysicsObject()
 
-                state.dmgInfo:SetDamageType( DMG_BULLET + DMG_PREVENT_PHYSICS_FORCE )
-                state.dmgInfo:SetDamageForce( Vector( 100, 0, 0 ) * physObj:GetMass() )
-                barrel:TakeDamageInfo( state.dmgInfo )
+                for _, damageType in ipairs( typesWithoutForce ) do
+                    state.dmgInfo:SetDamageType( DMG_BULLET + damageType )
+                    state.dmgInfo:SetDamageForce( Vector( 100, 0, 0 ) * physObj:GetMass() )
+                    barrel:TakeDamageInfo( state.dmgInfo )
 
-                expect( physObj:GetVelocity().x ).to.equal( 0 )
+                    expect( physObj:GetVelocity().x ).to.equal( 0 )
+                end
             end
         },
 

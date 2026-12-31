@@ -43,6 +43,13 @@ return WithEntityTools( {
         },
 
         {
+            name = "Returns an empty string for the world",
+            func = function()
+                expect( game.GetWorld():GetBoneSurfaceProp( 0 ) ).to.equal( "" )
+            end
+        },
+
+        {
             name = "Errors when given no argument",
             func = function( state )
                 local subject = function()

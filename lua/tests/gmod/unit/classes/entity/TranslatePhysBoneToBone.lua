@@ -35,20 +35,23 @@ return WithEntityTools( {
         },
 
         {
-            name = "Returns the bone for a character model with one physics object",
+            name = "Returns the bone for a model made with several physics objects, even if the entity only has one",
             func = function( state )
                 local headcrab = state.addEntity( "prop_physics", "models/headcrabclassic.mdl" )
 
                 expect( headcrab:GetPhysicsObjectCount() ).to.equal( 1 )
                 expect( headcrab:TranslatePhysBoneToBone( 0 ) ).to.equal( 0 )
+                expect( headcrab:TranslatePhysBoneToBone( 1 ) ).to.equal( 15 )
             end
         },
 
         {
-            name = "Returns 0 for the first physics object past the end",
+            name = "Returns 0 for physics objects past the model's last one, and -1 from 32 on",
             func = function( state )
                 expect( state.kleiner:TranslatePhysBoneToBone( 15 ) ).to.equal( 0 )
                 expect( state.oilDrum:TranslatePhysBoneToBone( 1 ) ).to.equal( 0 )
+                expect( state.oilDrum:TranslatePhysBoneToBone( 31 ) ).to.equal( 0 )
+                expect( state.oilDrum:TranslatePhysBoneToBone( 32 ) ).to.equal( -1 )
             end
         },
 
